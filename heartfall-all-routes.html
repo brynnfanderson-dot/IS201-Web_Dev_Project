@@ -1,0 +1,3766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heartfall · All Routes Walkthrough</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #27372d;
+    --muted: #526259;
+    --panel: #ffffff;
+    --line: #dce5da;
+    --control-border: #819486;
+    --green: #2f6245;
+    --green-tint: #edf6ed;
+    --green-border: #61876d;
+    --yellow: #765417;
+    --yellow-tint: #fff6dd;
+    --yellow-border: #b58425;
+    --red: #923e41;
+    --red-tint: #fbeeed;
+    --red-border: #b86b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.06; }
+  button, select { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+  button:disabled { cursor: default; opacity: .55; }
+  .wrap { width: min(1110px, calc(100% - 40px)); margin-inline: auto; }
+  .hero {
+    color: var(--ink);
+    background: linear-gradient(115deg, var(--green-tint), #fffdf4 52%, var(--red-tint));
+  }
+  .hero::after {
+    content: "";
+    display: block;
+    height: 4px;
+    background: linear-gradient(to right, #518961 0 33.33%, #d5aa4b 33.33% 66.67%, #b96160 66.67%);
+  }
+  .hero .wrap { padding-block: 36px 50px; display: flex; align-items: end; justify-content: space-between; gap: 28px; }
+  .series { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+  h1 { margin: 10px 0; font-size: clamp(2.65rem, 7vw, 5.25rem); letter-spacing: -.045em; }
+  .hero p:last-child { color: var(--muted); }
+  .target { display: grid; gap: 5px; min-width: 260px; }
+  .target label { font-size: .87rem; font-weight: 650; }
+  select { width: 100%; border: 1px solid var(--control-border); border-radius: 7px; background: var(--panel); color: var(--ink); padding: 10px 12px; }
+  main.wrap { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 22px; margin-block: 28px 36px; align-items: start; }
+  .sidebar { display: grid; gap: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .route-nav, .tracker { padding: 17px; }
+  h3 { font-size: 1rem; }
+  .route-nav ol { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 3px; }
+  .route-nav button { width: 100%; text-align: left; display: flex; align-items: center; gap: 9px; padding: 8px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--ink); }
+  .route-nav button:hover { background: var(--green-tint); }
+  .route-nav button[aria-current="step"] { background: var(--green-tint); border-color: var(--green-border); color: var(--green); font-weight: 700; }
+  .step-number { flex: 0 0 24px; color: var(--muted); font-size: .79rem; font-variant-numeric: tabular-nums; }
+  .tracker-head { display: flex; justify-content: space-between; align-items: baseline; }
+  #evidence-count { color: var(--green); font-weight: 750; }
+  .tracker ul { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+  .tracker li { display: flex; justify-content: space-between; gap: 6px; font-size: .84rem; }
+  .tracker li span:last-child { color: var(--muted); text-align: right; }
+  .small { color: var(--muted); font-size: .83rem; }
+  .active { padding: clamp(20px, 4.5vw, 38px); }
+  .active h2 { margin: 6px 0 20px; font-size: clamp(2.1rem, 5vw, 3.75rem); letter-spacing: -.04em; }
+  .eyebrow { font-size: .75rem; font-weight: 750; color: var(--green); text-transform: uppercase; letter-spacing: .1em; }
+  .guide-list { margin: 0; padding-left: 1.3em; }
+  .guide-list li + li { margin-top: .55em; }
+  #route-notes-box { margin-top: 20px; }
+  .scene { max-width: 63ch; margin-bottom: 20px; }
+  .scene h3, .callout h3 { margin-bottom: 4px; }
+  .callout { padding: 15px 17px; border-radius: 7px; background: var(--green-tint); border-left: 4px solid var(--green-border); }
+  .warning { margin-top: 12px; background: var(--yellow-tint); border-color: var(--yellow-border); color: var(--yellow); }
+  #prediction { margin-top: 13px; font-size: .88rem; }
+  #prediction.attention { color: var(--red); font-weight: 700; }
+  fieldset { margin: 21px 0 0; padding: 0; border: 0; }
+  legend { font-size: .9rem; font-weight: 750; padding: 0; margin-bottom: 7px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices label { display: flex; align-items: center; gap: 5px; border: 1px solid var(--control-border); border-radius: 7px; padding: 7px 10px; cursor: pointer; font-size: .88rem; }
+  .choices label:has(input:checked) { background: var(--green-tint); border-color: var(--green); }
+  input { accent-color: var(--green); }
+  .actions { margin-top: 25px; padding-top: 17px; border-top: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; }
+  .control { border: 1px solid var(--control-border); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 8px 12px; font-weight: 650; }
+  .control:hover:not(:disabled) { filter: brightness(.97); }
+  .primary { background: var(--green); color: var(--panel); border-color: var(--green); }
+  #reset { margin-left: auto; color: var(--red); border-color: var(--red-border); }
+  #reset:hover { background: var(--red-tint); }
+  #reset-dialog .primary { background: var(--red); border-color: var(--red); }
+  footer { padding-bottom: 28px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 680px) {
+    .hero .wrap { flex-direction: column; align-items: stretch; gap: 17px; padding-block: 27px; }
+    .target { min-width: 0; }
+    main.wrap { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+    .active { grid-row: 1; }
+    .sidebar { grid-row: 2; }
+    .wrap { width: calc(100% - 24px); }
+  }
+
+  .hero .wrap > :first-child { min-width: 0; }
+  .target { width: clamp(280px, 35%, 370px); }
+  .target label + select { margin-bottom: 5px; }
+  #ending-note { margin-top: 1px; }
+  .active h2:focus { outline: none; }
+  .tracker details summary { cursor: pointer; margin-top: 9px; font-size: .86rem; }
+  .tracker details summary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+  .tracker li span:last-child { flex-shrink: 0; }
+  .tracker li span:first-child { overflow-wrap: anywhere; }
+  #tracker-hint { margin-top: 8px; }
+  .record-label { margin-top: 2px; margin-bottom: 5px; font-size: .86rem; font-weight: 650; }
+  .choices label:has(input:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+  dialog { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px; width: min(440px, calc(100% - 32px)); }
+  dialog::backdrop { background: #162a1f66; }
+  .dialog-actions { margin-top: 15px; display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 680px) {
+    .target { width: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="series" id="route-label">Heartfall Walkthrough</p>
+      <h1 id="route-title">Have We Been Here Before?</h1>
+    </div>
+    <div class="target">
+      <label for="routes">Route</label>
+      <select id="routes"></select>
+      <label for="target">Target ending</label>
+      <select id="target" aria-describedby="ending-note"></select>
+      <p class="small" id="ending-note" hidden></p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <aside class="sidebar">
+    <section class="panel route-nav" aria-labelledby="checkpoints">
+      <h3 id="checkpoints">Route checkpoints</h3>
+      <nav aria-labelledby="checkpoints"><ol id="checkpoint-list"></ol></nav>
+    </section>
+    <section class="panel tracker" id="tracker" aria-labelledby="evidence" hidden>
+      <div class="tracker-head">
+        <h3 id="evidence">Evidence tracker</h3>
+        <span id="evidence-count" aria-live="polite"></span>
+      </div>
+      <details id="tracker-details" open>
+        <summary id="tracker-summary">Recorded choices</summary>
+        <ul id="evidence-list"></ul>
+      </details>
+      <p id="tracker-hint" class="small"></p>
+    </section>
+  </aside>
+
+  <article class="panel active" aria-labelledby="checkpoint-title">
+    <p class="eyebrow" id="progress"></p>
+    <p class="small" id="session-label"></p>
+    <h2 id="checkpoint-title" tabindex="-1"></h2>
+    <section class="scene">
+      <h3>How to recognize it</h3>
+      <div id="scene"></div>
+    </section>
+    <section class="callout">
+      <h3 id="choice-label">What to do</h3>
+      <div id="instruction"></div>
+    </section>
+    <section class="callout warning" id="warning-box" hidden>
+      <h3>Watch for</h3>
+      <div id="warning"></div>
+    </section>
+    <section class="scene" id="route-notes-box" hidden>
+      <h3 id="route-notes-label">Other choices in this scene</h3>
+      <div id="route-notes"></div>
+    </section>
+    <div id="record" hidden></div>
+    <p id="prediction" aria-live="polite" hidden></p>
+    <div class="actions">
+      <button class="control" id="previous" type="button">Back</button>
+      <button class="control primary" id="next" type="button">Next checkpoint</button>
+      <button class="control" id="reset" type="button" hidden>Reset progress</button>
+    </div>
+  </article>
+  <noscript>Enable JavaScript in your browser to select a route and follow its checkpoints.</noscript>
+</main>
+
+<dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-message">
+  <form method="dialog">
+    <h3 id="reset-title">Reset this route?</h3>
+    <p id="reset-message">This clears the tracker and saved checkpoint positions for the selected route.</p>
+    <div class="dialog-actions">
+      <button class="control" value="cancel" autofocus>Cancel</button>
+      <button class="control primary" value="reset">Reset progress</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="wrap small">Unofficial walkthrough for all Heartfall routes and endings</footer>
+
+<script id="walkthrough-data" type="application/json">
+[
+  {
+    "id": "0",
+    "name": "Have We Been Here Before?",
+    "endings": [
+      {
+        "id": "the_end",
+        "name": "So That's How It Went",
+        "hidden": false
+      },
+      {
+        "id": "alt_end",
+        "name": "That's Not How It Went",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "follow-scar-into-the-desert",
+        "title": "Follow Scar into the desert",
+        "scene": "In the village, Scar asks you to play a prank on Etho.",
+        "instruction": [
+          "Discover the hidden library in the village. Take Scar’s Mischief and bring Flint and Steel to Scar at the Mystic Tree.",
+          "Continue Seek Monopoly. Visit the desert, help clear the grove, and go to the village meeting.",
+          "After the creeper and the alliance with Scar, help him retrieve Pizza. Go to the desert bedrolls for the night."
+        ],
+        "warning": "If you made the Bad Boys oath, choose “[Forget.]” at the bedtime reminder to stay with the main story.",
+        "notes": [
+          "If you built a forest hobbit hole, dismantle it or leave it alone to stay with Scar.",
+          "Keep a save here. Routes 2, 5 and 6 branch during Digging In. Route 9 branches the following day."
+        ],
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "build-the-tower-and-talk-to-bigb",
+        "title": "Build the tower and talk to BigB",
+        "scene": "You wake up with Scar in the desert. Check on Pizza before working on the tower.",
+        "instruction": [
+          "Collect Sandstone and start the Desert Tower. Follow Scar’s errands through the cave and magic-trick scenes.",
+          "For the alternate ending, talk to BigB in the desert. When you consider warning him about Scar, choose “[Stay quiet.]”.",
+          "Return to Scar in the desert to finish the session."
+        ],
+        "warning": "Decline the cow heist and Martyn’s library invitation. In the village, tell Martyn you enjoy working with Scar to avoid the Dogwarts branch.",
+        "track": [
+          "bigb"
+        ],
+        "session": "Session 2 · Digging In"
+      },
+      {
+        "id": "rescue-pizza-and-answer-scar",
+        "title": "Rescue Pizza and answer Scar",
+        "scene": "Cleo has Pizza at the top of the mountain. Scar has a diamond chestplate.",
+        "instruction": [
+          "Follow Enchanted Gear to Renchanting and Find Pizza! to Cleo. When you can mention Scar’s chestplate, choose “[Stay silent.]” for the alternate ending.",
+          "When red-life Scar checks that you’re still his ally, choose “Yeah, of course.” for another point.",
+          "Put up the reputation board, place all seven torches, and finish reinforcing the desert."
+        ],
+        "warning": "If you see a goose in the forest, choose “[Leave it alone.]” to stay on this route.",
+        "track": [
+          "chestplate",
+          "redscar"
+        ],
+        "session": "Session 3 · Acquire Hardware. And Cows"
+      },
+      {
+        "id": "speak-up-for-scar-at-the-mountain",
+        "title": "Speak up for Scar at the mountain",
+        "scene": "Bdubs and Cleo tell you Scar tried to threaten them.",
+        "instruction": [
+          "For the alternate ending, choose “Go easy on him.” in the mountain conversation.",
+          "Follow Enchanter Prank and Steal Enchanter at Renchanting. Complete Scar’s manufacturing conversation to end the day."
+        ],
+        "warning": "The alternate confrontation needs four favorable moments before the Dogwarts ambush.",
+        "notes": [
+          "Missed a point? Tell Skizz he can make more armor in Session 3, or tell Ren “It was my fault.” after the Enchanter explosion in Session 4."
+        ],
+        "track": [
+          "mountain"
+        ],
+        "session": "Session 4 · Death Doesn't Matter!"
+      },
+      {
+        "id": "meet-scar-in-flower-valley",
+        "title": "Meet Scar in Flower Valley",
+        "scene": "Scar wants to set the next trap at the Crastle.",
+        "instruction": [
+          "Find Scar in Flower Valley, do Set your next trap, then finish the bedtime scene."
+        ],
+        "warning": "",
+        "notes": [
+          "Two chances for the alternate branch: tell Scott and Jimmy you’re glad Scar has more friends, and tell the Crastle group that the apparent apology was Scar’s idea."
+        ],
+        "session": "Session 5 · The Escalation"
+      },
+      {
+        "id": "complete-pizza-s-memorial",
+        "title": "Complete Pizza’s memorial",
+        "scene": "The desert base is quiet after Pizza’s death.",
+        "instruction": [
+          "Work through Take Care of the Desert and A Beloved Llama.",
+          "Investigate the movement by the base. Reunite with Scar and finish the conversation about the Pizza alliance."
+        ],
+        "warning": "",
+        "notes": [
+          "One more alternate-ending point is available when Scar returns. Choose “Knew you could charm them.”."
+        ],
+        "session": "Session 6 · Desert-ed"
+      },
+      {
+        "id": "choose-what-to-do-when-martyn-strikes",
+        "title": "Choose what to do when Martyn strikes",
+        "scene": "During Ambush, you and Scar enter the building where Dogwarts keeps the Enchanter.",
+        "instruction": [
+          "If Martyn goes for Scar and you see the choice, select “[Attack Martyn.]”.",
+          "If the choice never appears, follow the standard ambush and finish the Crastle trap. Both paths reach your ending."
+        ],
+        "warning": "Save before entering Dogwarts if you want to revisit the alternate confrontation.",
+        "variants": {
+          "alt_end": {
+            "instruction": [
+              "Enter Dogwarts with at least four favorable moments recorded by the game.",
+              "When Martyn aims at Scar, choose “[Take the blow.]”. Finish the beach sequence to reach Session 8."
+            ],
+            "warning": "If the choice never appears, return to an earlier save for more favorable moments. Attacking Martyn takes the standard branch."
+          }
+        },
+        "session": "Session 7 · Hail Mary"
+      },
+      {
+        "id": "finish-the-final-life",
+        "title": "Finish the final life",
+        "scene": "You’re looking for other survivors after the fighting.",
+        "instruction": [
+          "Complete The Aftermath and regroup at the Crastle. Follow The Final Life and meet Scar on the beach.",
+          "Continue through the final encounter and ring scene to reach So That's How It Went."
+        ],
+        "warning": "",
+        "variants": {
+          "alt_end": {
+            "scene": "You arrive on red life after intervening for Scar.",
+            "instruction": [
+              "Follow the survivor and Crastle scenes until you can watch the fighting from above.",
+              "Continue to the barricade and finish the alternate showdown to reach That's Not How It Went."
+            ]
+          }
+        },
+        "session": "Session 8 · It All Ends Here"
+      }
+    ],
+    "tracker": {
+      "title": "Alternate ending tracker",
+      "count": true,
+      "fields": {
+        "bigb": {
+          "label": "Stayed quiet with BigB",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "chestplate": {
+          "label": "Kept the chestplate quiet",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "redscar": {
+          "label": "Reassured red-life Scar",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "mountain": {
+          "label": "Asked Bdubs to go easy",
+          "yes": "Collected",
+          "no": "Skipped"
+        }
+      },
+      "hints": {
+        "the_end": "If the alternate prompt appears, attacking Martyn stays on your selected path.",
+        "alt_end": "These four choices can open the alternate confrontation. Other choices can also count."
+      }
+    }
+  },
+  {
+    "id": "1",
+    "name": "The Dark Forest",
+    "endings": [
+      {
+        "id": "dfa_beloved",
+        "name": "Alone, Beloved",
+        "hidden": false
+      },
+      {
+        "id": "dfa_together",
+        "name": "Die, Together",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "build-a-hobbit-hole-and-keep-it",
+        "title": "Build a hobbit hole and keep it",
+        "scene": "Inspect the clearing in the forest where Grian thinks about settling down.",
+        "instruction": [
+          "Accept Build a little base? Gather Wooden Planks, Stone and Terracotta, then return and choose “[Yes!]”.",
+          "When Scott and Jimmy appear, decline Move to Flower Valley? and finish building.",
+          "Do Scar’s opening quests until night. Revisit the hobbit hole before sleeping in the desert.",
+          "Choose “[Take a closer look, one last time.]”, then “I was gonna make this place my home.” Confirm “[Yes.]” at Keep your base?"
+        ],
+        "warning": "Accepting Flower Valley starts Route 3. Dismantling the base or sleeping with Scar takes you past this branch.",
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "search-for-pizza-and-meet-the-crastle",
+        "title": "Search for Pizza and meet the Crastle",
+        "scene": "You’re based in the forest. Cleo is looking for Pizza and Grian needs to mend his socks.",
+        "instruction": [
+          "Look for Pizza, visit the village for the sock errand, and follow Fix Your Socks to Renchanting.",
+          "At Bdubs’s Crastle introduction, ask “Didn't you say ‘crastle’?” and keep chatting about the build.",
+          "On the mountain trail, ask Etho about the sapling and let him take one. Finish the mountain-trail scene."
+        ],
+        "warning": "The finale needs Good reputation with both Bdubs and Etho.",
+        "variants": {
+          "dfa_together": {
+            "instruction": [
+              "Look for Pizza and finish the sock errands in the village and at Renchanting.",
+              "At Bdubs’s Crastle introduction, choose “Actually, I was just leaving.” This sets his reputation to Poor.",
+              "You can also tell Etho “No way!” when he asks for a sapling. Finish the mountain-trail scene."
+            ],
+            "warning": "Later Crastle choices can repair these relationships. Keep at least one of the two below Good through Session 6."
+          }
+        },
+        "session": "Session 2 · A Seed in the Wind"
+      },
+      {
+        "id": "earn-your-place-at-the-crastle",
+        "title": "Earn your place at the Crastle",
+        "scene": "Don't Get Kicked Out sends you to Bdubs at the ramparts and Etho at the marsh.",
+        "instruction": [
+          "Ask Bdubs “Not enough ‘caulk’ you say?” at the ramparts.",
+          "When Etho is working on a timer in the marsh, ask “What are you working on?”.",
+          "Report back at the Crastle and finish the evening scene."
+        ],
+        "warning": "",
+        "variants": {
+          "dfa_together": {
+            "instruction": [
+              "When Bdubs mentions caulk, choose “[Let it go.]” to continue without raising his reputation.",
+              "If you also want Etho below Good, open with “Hey! The Crastle needs a favor.” when he’s at the timer.",
+              "Report back at the Crastle and finish the evening scene."
+            ]
+          }
+        },
+        "session": "Session 3 · Sudden Sprout"
+      },
+      {
+        "id": "check-on-pizza-and-help-with-the-chopper",
+        "title": "Check on Pizza and help with the Chopper",
+        "scene": "Cleo asks you to check on Pizza in the pen south of the Crastle.",
+        "instruction": [
+          "Check the pen. Accept Bdubs’s errand with “Okay, I'll tell him.” and deliver his message to Impulse in the marsh. This helps both relationships.",
+          "Ask Scott for iron to fix Etho’s Chopper. After the explosion, search the rubble for Martyn’s axe and take Ren’s alliance offer back to the Crastle."
+        ],
+        "warning": "",
+        "variants": {
+          "dfa_together": {
+            "instruction": [
+              "Check Pizza’s pen and ask Scott for iron to fix the Chopper.",
+              "Keep Bdubs’s lower reputation from Sessions 2–3 by telling him “Nah, I'm too busy.” when he asks you to deliver a message to Impulse.",
+              "After the explosion, search the rubble for Martyn’s axe and take Ren’s alliance offer back to the Crastle."
+            ],
+            "warning": "Accepting Messenger Boy sets Bdubs to Good. Delivering the message also sets Etho to Good."
+          }
+        },
+        "session": "Session 4 · Spreading Roots"
+      },
+      {
+        "id": "investigate-the-spreading-forest",
+        "title": "Investigate the spreading forest",
+        "scene": "The Crastle sends you to confront Scar about what’s happening.",
+        "instruction": [
+          "Find Scar in the desert. Check on Scott and Jimmy in Flower Valley, Joel at his house and Skizz.",
+          "Investigate the marsh, then return to the Crastle for Cleo’s final scene."
+        ],
+        "warning": "",
+        "session": "Session 5 · Foul Flowering"
+      },
+      {
+        "id": "follow-the-crastle-finale",
+        "title": "Follow the Crastle finale",
+        "scene": "The group faces the forest and the game checks your relationships.",
+        "instruction": [
+          "Check Bdubs and Etho’s relationship levels before committing.",
+          "With both at Good, finish the last scene to reach Alone, Beloved."
+        ],
+        "warning": "If either is below Good, the game selects Die, Together.",
+        "track": [
+          "bdubs",
+          "etho"
+        ],
+        "variants": {
+          "dfa_together": {
+            "instruction": [
+              "Verify that at least one of Bdubs or Etho is below Good. Bdubs is the simplest one to keep low.",
+              "Finish the final Crastle sequence to reach Die, Together."
+            ],
+            "warning": "Two Good relationships select Alone, Beloved."
+          }
+        },
+        "session": "Session 6 · Branches Raised High"
+      }
+    ],
+    "tracker": {
+      "title": "Reputation tracker",
+      "fields": {
+        "bdubs": {
+          "label": "Bdubs",
+          "yes": "Good",
+          "no": "Below Good"
+        },
+        "etho": {
+          "label": "Etho",
+          "yes": "Good",
+          "no": "Below Good"
+        }
+      },
+      "hints": {
+        "dfa_beloved": "Both must be Good.",
+        "dfa_together": "At least one must be below Good."
+      }
+    }
+  },
+  {
+    "id": "2",
+    "name": "Dog-Eat-Dog World",
+    "endings": [
+      {
+        "id": "yc_ending_1",
+        "name": "Back Where It Started",
+        "hidden": false
+      },
+      {
+        "id": "yc_ending_2",
+        "name": "All For Naught",
+        "hidden": false
+      },
+      {
+        "id": "yc_ending_3",
+        "name": "I'll Be Waiting",
+        "hidden": false
+      },
+      {
+        "id": "yc_ending_4",
+        "name": "Almost Home",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "follow-scar-into-the-desert",
+        "title": "Follow Scar into the desert",
+        "scene": "In the village, Scar asks you to play a prank on Etho.",
+        "instruction": [
+          "Discover the hidden library in the village. Take Scar’s Mischief and bring Flint and Steel to Scar at the Mystic Tree.",
+          "Continue Seek Monopoly. Visit the desert, help clear the grove, and go to the village meeting.",
+          "After the creeper and the alliance with Scar, help him retrieve Pizza. Go to the desert bedrolls for the night."
+        ],
+        "warning": "If you made the Bad Boys oath, choose “[Forget.]” at the bedtime reminder to stay with the main story.",
+        "notes": [
+          "If you built a forest hobbit hole, dismantle it or leave it alone to stay with Scar.",
+          "Keep a save here. Routes 2, 5 and 6 branch during Digging In. Route 9 branches the following day."
+        ],
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "tell-martyn-how-the-alliance-feels",
+        "title": "Tell Martyn how the alliance feels",
+        "scene": "After checking on Pizza and starting the desert base, you meet Martyn in the village.",
+        "instruction": [
+          "Choose “I'm alone.”, then “Do you mean working under Scar?” and “It's not how I thought things would be.” Finish Martyn’s conversation.",
+          "Talk to Scar, follow Martyn through the magic-trick aftermath and the stone cave, and complete the intervention.",
+          "Return to Scar in the desert for the confrontation. Either final reply moves you to Burning Bridges."
+        ],
+        "warning": "Martyn’s separate invitation to commit a crime at the library starts Route 5. The cow heist starts Route 6.",
+        "notes": [
+          "Suspicion opportunity: after the magic trick, choose “Don't.” when BigB says he might visit the desert. That counts toward the Martyn finale."
+        ],
+        "track": [
+          "bigb"
+        ],
+        "session": "Session 2 · Digging In"
+      },
+      {
+        "id": "move-from-the-desert-to-dogwarts",
+        "title": "Move from the desert to Dogwarts",
+        "scene": "Your journal tells you to confront Scar and go to Renchanting.",
+        "instruction": [
+          "Talk to Scar, visit Renchanting, and place the required desert torches.",
+          "Leave the desert with Martyn. Follow Crash at Dogwarts and finish the bedtime story."
+        ],
+        "warning": "",
+        "session": "Session 3 · Burning Bridges"
+      },
+      {
+        "id": "help-martyn-and-read-scar-s-note",
+        "title": "Help Martyn and read Scar’s note",
+        "scene": "Martyn wants Mystic Cows. Later you find a note addressed to Scar’s ally.",
+        "instruction": [
+          "Help Martyn get the cows, distract Scott, visit Etho and the Flower Valley, then investigate the visitor at Renchanting.",
+          "For the Martyn finale, tell Joel “Yeah, Joel, keep up. We're stealing cows from Scott.” and choose “[Destroy it.]” at the end of Scar’s note.",
+          "For the desert finale, avoid that reply to Joel and choose “[Keep it.]”. Finish the conversation about joining Dogwarts."
+        ],
+        "warning": "",
+        "track": [
+          "joel",
+          "note"
+        ],
+        "session": "Session 4 · Puppy Dog Haze"
+      },
+      {
+        "id": "decide-how-far-to-go-with-martyn",
+        "title": "Decide how far to go with Martyn",
+        "scene": "Scar’s note has stirred up suspicion. You check on the Dogwarts allies and return to the mountains.",
+        "instruction": [
+          "Check in with the group and follow the confrontation with Scar.",
+          "For the Martyn finale, choose “...” when Impulse asks “Are we?”, tell the Crastle group “We're going to kill Scar.”, or pick “The Red King should be Martyn.” Each is one suspicion point.",
+          "For the desert finale, answer “No.” to Impulse, say you’re going to see Scar, and choose Ren as Red King.",
+          "Finish the altar and Dogwarts scenes. For I'll Be Waiting, keep the Mystic Beef from the cow scene. If BigB asks for it, keep it for yourself. Grian uses it automatically if the injury scene appears."
+        ],
+        "warning": "The Martyn finale needs at least three suspicion points and a specific choice at the flowers in Session 7.",
+        "track": [
+          "impulse",
+          "crastle",
+          "king"
+        ],
+        "session": "Session 5 · Lighting the Fuse"
+      },
+      {
+        "id": "check-on-the-dogwarts-allies",
+        "title": "Check on the Dogwarts allies",
+        "scene": "The Dogwarts banners have been burned and people are disappearing.",
+        "instruction": [
+          "Check on Etho, BigB and Skizz. Ask Jimmy about the banners in Flower Valley.",
+          "Follow Find Etho and Check on Scar, then return to Dogwarts and finish the scene with Ren and Martyn."
+        ],
+        "warning": "",
+        "session": "Session 6 · Seeing Red"
+      },
+      {
+        "id": "choose-your-words-at-the-flowers",
+        "title": "Choose your words at the flowers",
+        "scene": "Find the Skizz and Impulse memorial. Ren asks what you have to say.",
+        "instruction": [
+          "Choose “Do you not have any words for those you killed?”. This keeps Scar’s desert path available regardless of your suspicion total.",
+          "Continue Go home to the desert, then approach the bridge."
+        ],
+        "warning": "Siding with Martyn here can send you into the forest instead if you collected three or more suspicion points.",
+        "variants": {
+          "yc_ending_3": {
+            "instruction": [
+              "Come with at least three suspicion points.",
+              "Choose “Our words can't reach the dead anyway.”, then “I would rather be remembered for the way I lived than the way I died.”",
+              "Follow the confrontation in the forest. You’re on the right branch if Ren lunges at Martyn."
+            ],
+            "warning": "Fewer than three points sends you toward Scar and the bridge even if you take Martyn’s side."
+          },
+          "yc_ending_4": {
+            "instruction": [
+              "Come with at least three suspicion points.",
+              "Choose “Our words can't reach the dead anyway.”, then “I would rather be remembered for the way I lived than the way I died.”",
+              "Follow the confrontation in the forest. You’re on the right branch if Ren lunges at Martyn."
+            ],
+            "warning": "Fewer than three points sends you toward Scar and the bridge even if you take Martyn’s side."
+          }
+        },
+        "session": "Session 7 · All in Vain"
+      },
+      {
+        "id": "decide-whether-scar-could-have-done-it",
+        "title": "Decide whether Scar could have done it",
+        "scene": "At the bridge you’re asked whether Scar had an opportunity to sabotage it.",
+        "instruction": [
+          "Choose “No.” Follow Martyn’s confession and complete the final duel.",
+          "Continue the aftermath to unlock Back Where It Started."
+        ],
+        "warning": "If you sided with Martyn at the flowers, the bridge scene can skip this choice and lead to All For Naught.",
+        "only": [
+          "yc_ending_1",
+          "yc_ending_2"
+        ],
+        "variants": {
+          "yc_ending_2": {
+            "instruction": [
+              "Choose “...Yes.” when asked whether Scar had the opportunity to sabotage the bridge.",
+              "Finish the fallout to unlock All For Naught. The version of the bridge scene that already assumes Scar is guilty leads here too."
+            ],
+            "warning": "Save before the bridge to revisit the other desert ending."
+          }
+        },
+        "session": "Session 7 · All in Vain"
+      },
+      {
+        "id": "react-when-ren-lunges-at-martyn",
+        "title": "React when Ren lunges at Martyn",
+        "scene": "You reach the fight after choosing Martyn’s side at the memorial.",
+        "instruction": [
+          "When Ren makes his move, choose “[Let it happen.]”.",
+          "Follow the final forest scenes and return without an injury to unlock I'll Be Waiting."
+        ],
+        "warning": "The final return checks for injury. If you’re already injured, this choice alone may still lead to Almost Home.",
+        "only": [
+          "yc_ending_3",
+          "yc_ending_4"
+        ],
+        "variants": {
+          "yc_ending_4": {
+            "instruction": [
+              "When Ren makes his move, choose “[Defend him.]”.",
+              "Finish the scene and return with Grian injured to unlock Almost Home."
+            ],
+            "warning": "If you reach Scar and the bridge instead, replay the flowers with three suspicion points and take Martyn’s side."
+          }
+        },
+        "session": "Session 7 · All in Vain"
+      }
+    ],
+    "tracker": {
+      "title": "Suspicion tracker",
+      "count": true,
+      "fields": {
+        "bigb": {
+          "label": "Warned BigB about the desert",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "joel": {
+          "label": "Told Joel about stealing from Scott",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "note": {
+          "label": "Destroyed Scar’s note",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "impulse": {
+          "label": "Stayed silent with Impulse",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "crastle": {
+          "label": "Told the Crastle you’d kill Scar",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "king": {
+          "label": "Chose Martyn as Red King",
+          "yes": "Collected",
+          "no": "Skipped"
+        }
+      },
+      "hints": {
+        "yc_ending_1": "Demand words for the dead at the memorial to stay on the desert path.",
+        "yc_ending_2": "Demand words for the dead at the memorial to stay on the desert path.",
+        "yc_ending_3": "Get at least three, then side with Martyn at the memorial.",
+        "yc_ending_4": "Get at least three, then side with Martyn at the memorial."
+      }
+    }
+  },
+  {
+    "id": "3",
+    "name": "Live, Laugh, Divorce",
+    "endings": [
+      {
+        "id": "lld_love_wins",
+        "name": "Love Wins",
+        "hidden": false
+      },
+      {
+        "id": "lld_love_loses",
+        "name": "Love Loses",
+        "hidden": false
+      },
+      {
+        "id": "lld_hate_loses",
+        "name": "Hate Loses",
+        "hidden": false
+      },
+      {
+        "id": "lld_hate_wins",
+        "name": "Hate Wins",
+        "hidden": true
+      },
+      {
+        "id": "lld_chicken_ending",
+        "name": "Happily Eggver After",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "move-to-flower-valley",
+        "title": "Move to Flower Valley",
+        "scene": "Scott and Jimmy approach while you’re working on the forest hobbit hole.",
+        "instruction": [
+          "Inspect the forest clearing and accept Build a little base? Gather planks, stone and terracotta. Return to build it.",
+          "Choose “Accept” at Move to Flower Valley? Agree to get sand so the group can open the valley."
+        ],
+        "warning": "Declining the invitation leaves you on the hobbit-hole path.",
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "open-the-valley-and-help-martyn",
+        "title": "Open the valley and help Martyn",
+        "scene": "Jimmy is waiting at your new home. Boulders block the valley.",
+        "instruction": [
+          "Collect Mystic Sand in the desert and bring it to Jimmy for Open the Flower Valley.",
+          "Take Martyn’s Errand Boy. Bring him Lapis from the mountain-trail mines for the first Chick Chance diamond.",
+          "For higher Scott reputation, say “Look out!” when you spot the slime. For lower reputation, choose “[Keep quiet.]”."
+        ],
+        "warning": "",
+        "track": [
+          "lapis"
+        ],
+        "session": "Session 1 · The Flower Valley"
+      },
+      {
+        "id": "gather-supplies-for-jimmy-s-house",
+        "title": "Gather supplies for Jimmy’s house",
+        "scene": "Jimmy wants to improve his house. Cleo and Scar have supplies.",
+        "instruction": [
+          "Visit the village, then trade the Rabbit’s Foot to Cleo in the forest for Stone.",
+          "Do Terracotta Terror in the desert and turn it in for a diamond. Finish the conflict at home."
+        ],
+        "warning": "",
+        "track": [
+          "terracotta"
+        ],
+        "session": "Session 2 · Mystic Mayhem"
+      },
+      {
+        "id": "meet-the-crastle-and-follow-skizz-s-lead",
+        "title": "Meet the Crastle and follow Skizz’s lead",
+        "scene": "The alliance shifts, and Skizz suspects Impulse of sharing information.",
+        "instruction": [
+          "Meet Skizz at the village and follow the alliance meeting. Follow Daisy’s errand when it appears.",
+          "Take Rat Out a Mole, watch Impulse in the village, then report to Skizz for a diamond.",
+          "Find Joel for A Little Bit of Arson. Gather Mystic Sand, library Paper and a Lava Bucket for the trap quest."
+        ],
+        "warning": "",
+        "notes": [
+          "Chick Chance appears in the forest after the first Crastle meeting. For the chicken ending, you can collect all seven quest diamonds first and play in Session 7."
+        ],
+        "track": [
+          "mole"
+        ],
+        "session": "Session 3 · Blooming and Burning"
+      },
+      {
+        "id": "check-on-allies-and-return-to-scott",
+        "title": "Check on allies and return to Scott",
+        "scene": "The valley has burned. Scott asks you to check in with the desert alliance.",
+        "instruction": [
+          "Talk to Scott and Jimmy, check on the desert allies, and follow the Crastle meeting.",
+          "If you’re collecting diamonds, take Tango’s Sand Pass errand. Talk to Scar in the desert, then report back to Tango for the diamond.",
+          "Bring the news back to Scott and finish the trial-planning scene."
+        ],
+        "warning": "",
+        "track": [
+          "pass"
+        ],
+        "session": "Session 4 · He Loves Me (Not)"
+      },
+      {
+        "id": "get-through-the-trial",
+        "title": "Get through the trial",
+        "scene": "You’ve reached the trial. Scar is alone during recess.",
+        "instruction": [
+          "Follow the hearing. During recess, speak to Scar and finish the conversation for a diamond.",
+          "Return for Scott’s testimony and finish the trial."
+        ],
+        "warning": "",
+        "track": [
+          "trial"
+        ],
+        "session": "Session 5 · Til Divorce Do Us Part"
+      },
+      {
+        "id": "return-to-the-valley",
+        "title": "Return to the valley",
+        "scene": "After the trial, Jimmy’s old house and what remains of the valley come back into focus.",
+        "instruction": [
+          "Check on the others and follow Moving In (Again?).",
+          "Take Scar’s request to Pick Flowers for Mr. Bubbles. Search Flower Valley and bring back the surviving flower for a diamond.",
+          "When Jimmy is cornered, “Jimmy's telling the truth!” can raise Scott’s reputation. Keeping quiet can lower it. Finish the rescue meeting."
+        ],
+        "warning": "",
+        "track": [
+          "flower"
+        ],
+        "session": "Session 6 · Red Revenge"
+      },
+      {
+        "id": "prepare-for-the-final-battle",
+        "title": "Prepare for the final battle",
+        "scene": "Tango is at the wall. Scott can be found at the Crastle.",
+        "instruction": [
+          "Follow Save Jimmy and Find Scott. Help Scar prepare Rig the Desert when prompted.",
+          "At the Enchanter reveal, showing it raises Scott’s reputation and keeping quiet lowers it.",
+          "When Jimmy reaches for the trapped door, “Jimmy! No!” raises Scott’s reputation and “[Do nothing.]” lowers it."
+        ],
+        "warning": "",
+        "variants": {
+          "lld_hate_loses": {
+            "warning": "To get Hate Loses, aim for Good with Scott. Reveal the Enchanter and warn Jimmy about the trap."
+          },
+          "lld_hate_wins": {
+            "warning": "To get Hate Wins, keep Scott below Good. Choose “[Keep quiet.]” at the Enchanter and “[Do nothing.]” at the door."
+          },
+          "lld_chicken_ending": {
+            "instruction": [
+              "Find Scott and accept the leather errand Enduring Soul. Find the leather at Tango’s base in the marsh and return it for the final quest diamond.",
+              "Finish collecting your diamonds and play Chick Chance before advancing to the duel."
+            ],
+            "warning": "Make your last stop at the machine while the forest is still accessible."
+          }
+        },
+        "track": [
+          "leather"
+        ],
+        "session": "Session 7 · Where the Poppies Bloom"
+      },
+      {
+        "id": "finish-chick-chance",
+        "title": "Finish Chick Chance",
+        "scene": "The Chick Chance machine is in the forest. It first appears in Session 3 and returns in Session 7.",
+        "instruction": [
+          "Collect the seven quest diamonds listed in the tracker. The machine’s fixed wins and losses spend six net diamonds before the last play.",
+          "Keep interacting and choose to play each time. At the last offer, choose “Let's gamble!” and finish the chicken scene.",
+          "Once you see that Chick Chance has closed for good, continue to the duel in Session 7."
+        ],
+        "warning": "If you run out of diamonds before the last play, collect a remaining quest diamond. Keep the chicken reply available by finishing the machine before the duel.",
+        "only": [
+          "lld_chicken_ending"
+        ],
+        "track": [
+          "machine"
+        ],
+        "session": "Session 0 · Chick Chance"
+      },
+      {
+        "id": "choose-who-faces-martyn",
+        "title": "Choose who faces Martyn",
+        "scene": "You, Jimmy and Scott lock the wooden door at Monopoly Mountain.",
+        "instruction": [
+          "Choose “[Take on Martyn.]”.",
+          "In the next conversation choose “What are you talking about?” or “You didn't teach me anything.” to reach Love Wins."
+        ],
+        "warning": "Save before the duel to revisit the other choices.",
+        "variants": {
+          "lld_love_loses": {
+            "instruction": [
+              "Choose “[Let Scott go.]”. Follow Scott’s duel and finish the final conversation with Jimmy to reach Love Loses."
+            ]
+          },
+          "lld_hate_loses": {
+            "instruction": [
+              "With Scott at Good reputation, choose “[Let Jimmy go.]”. Finish the valley epilogue to reach Hate Loses."
+            ],
+            "warning": "Check Scott’s reputation before the duel. Below Good leads to Hate Wins.",
+            "track": [
+              "scott"
+            ]
+          },
+          "lld_hate_wins": {
+            "instruction": [
+              "With Scott below Good reputation, choose “[Let Jimmy go.]”. Finish the valley epilogue to reach Hate Wins."
+            ],
+            "warning": "Hate Wins is a story ending hidden from the in-game gallery.",
+            "track": [
+              "scott"
+            ]
+          },
+          "lld_chicken_ending": {
+            "instruction": [
+              "Choose “[Take on Martyn.]”. When Martyn asks what you learned, choose “It was all thanks to the chickens.”"
+            ],
+            "warning": "If the chicken reply is missing, replay Chick Chance through its final offer before returning here."
+          }
+        },
+        "session": "Session 7 · Where the Poppies Bloom"
+      }
+    ],
+    "tracker": {
+      "title": "Ending tracker",
+      "fields": {
+        "lapis": {
+          "label": "Martyn’s Lapis errand",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "terracotta": {
+          "label": "Terracotta Terror",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "mole": {
+          "label": "Skizz’s spy errand",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "pass": {
+          "label": "Tango’s Sand Pass",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "trial": {
+          "label": "Scar at trial recess",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "flower": {
+          "label": "Mr. Bubbles’s flower",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "leather": {
+          "label": "Scott’s leather errand",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "machine": {
+          "label": "Final Chick Chance play",
+          "yes": "Finished",
+          "no": "Skipped"
+        },
+        "scott": {
+          "label": "Scott’s reputation",
+          "yes": "Good",
+          "no": "Below Good"
+        }
+      },
+      "visible": {
+        "lld_chicken_ending": [
+          "lapis",
+          "terracotta",
+          "mole",
+          "pass",
+          "trial",
+          "flower",
+          "leather",
+          "machine"
+        ],
+        "lld_hate_loses": [
+          "scott"
+        ],
+        "lld_hate_wins": [
+          "scott"
+        ]
+      },
+      "hints": {
+        "lld_chicken_ending": "The seven quest diamonds fund the fixed Chick Chance sequence.",
+        "lld_hate_loses": "Aim for Good with Scott before letting Jimmy go.",
+        "lld_hate_wins": "Keep Scott below Good before letting Jimmy go."
+      }
+    }
+  },
+  {
+    "id": "4",
+    "name": "Ashes and Alliances",
+    "endings": [
+      {
+        "id": "j_good",
+        "name": "A New Family",
+        "hidden": false
+      },
+      {
+        "id": "j_bad",
+        "name": "A Lonely Death",
+        "hidden": false
+      },
+      {
+        "id": "J_sacrifice",
+        "name": "A Violent End",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "accept-joel-s-invitation",
+        "title": "Accept Joel’s invitation",
+        "scene": "After discovering the library in the village, look for Joel and his wolves in the forest.",
+        "instruction": [
+          "Talk to Joel about his cabin. When he asks you to Build a Base with Joel?, choose “Accept”.",
+          "If you put the decision off and he asks again, choose “Yeah, I'm down for the cabin idea!”."
+        ],
+        "warning": "Talk to Joel before building a hobbit base or taking the Bad Boys oath.",
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "build-a-cabin-with-joel",
+        "title": "Build a cabin with Joel",
+        "scene": "Joel shows you a spot and you get Building a Dog House.",
+        "instruction": [
+          "Follow Joel to the base location. Complete the dog-house errand and return to the cabin.",
+          "Finish the Renchanting visitors’ scene. Use the bed when you’re ready to end the day."
+        ],
+        "warning": "",
+        "session": "Session 1 · Five Wolves and a Cabin"
+      },
+      {
+        "id": "finish-the-prank-and-go-home",
+        "title": "Finish the prank and go home",
+        "scene": "You and Joel are looking for someone to prank.",
+        "instruction": [
+          "Follow Prank Somebody! and the ensuing trouble with the wolves. Return to the cabin and go to bed."
+        ],
+        "warning": "",
+        "session": "Session 2 · The Trouble with Wolves (and Other Calamities)"
+      },
+      {
+        "id": "look-for-the-culprit",
+        "title": "Look for the culprit",
+        "scene": "The group is trying to figure out what happened to the cabin.",
+        "instruction": [
+          "Find Cleo and Bdubs. Ask Scar in the desert, then find Jimmy and Scott in Flower Valley.",
+          "Go home and finish the evening conversation with Joel."
+        ],
+        "warning": "",
+        "session": "Session 3 · Ashes to Ashes"
+      },
+      {
+        "id": "help-the-crastle",
+        "title": "Help the Crastle",
+        "scene": "Joel and Cleo need you after the group moves to the Crastle.",
+        "instruction": [
+          "Follow Help Crastle. Find Joel and finish the errands Cleo gives you.",
+          "Return to the Crastle and complete the night scene to open recruitment."
+        ],
+        "warning": "",
+        "session": "Session 4 · Dust to Dust"
+      },
+      {
+        "id": "recruit-allies-and-answer-joel",
+        "title": "Recruit allies and answer Joel",
+        "scene": "You and Joel approach Etho, Jimmy and Scott, and Scar before the war.",
+        "instruction": [
+          "Complete all three recruitment errands and talk to Joel during and after each visit. A tentative answer still lets the story proceed.",
+          "On the way to Etho, answer “I would rather not die, but if it comes to it...”. After Etho, say “No real reason, I was just curious.” if Joel asks why you brought it up.",
+          "After Jimmy and Scott, choose “We'll stick together. Nobody has to do this alone.”",
+          "Before Scar, choose “Only because he thinks we might buy something from him.” After Scar, choose “Don't worry, we can be scared together.”",
+          "Finish the campfire and return to the Crastle."
+        ],
+        "warning": "For A New Family, avoid every promise to die or take the hit for Joel. A single committed promise can change the war branch.",
+        "track": [
+          "sacrifice"
+        ],
+        "variants": {
+          "j_bad": {
+            "instruction": [
+              "Speak to Etho in the marsh, Jimmy and Scott in Flower Valley, and Scar in the desert. Finish the campfire and return to the Crastle."
+            ],
+            "warning": "Your choice to leave in Session 6 decides this ending."
+          },
+          "J_sacrifice": {
+            "instruction": [
+              "Recruit Etho, Jimmy and Scott, and Scar. After speaking to Scar, tell Joel you’ll do anything to protect him.",
+              "When Joel asks if you would die for him, choose “I would die for you.” and finish the conversation.",
+              "Finish the campfire and continue to the morning decision."
+            ],
+            "warning": "Keep at least one committed self-sacrifice choice and choose to stay in Session 6.",
+            "notes": [
+              "Another opportunity: after speaking to Jimmy and Scott, choose “If it comes down to it, I'll take the hit.” Then choose “[Stare at him. You weren't joking.]”."
+            ]
+          }
+        },
+        "session": "Session 5 · Red Winter is Coming"
+      },
+      {
+        "id": "decide-whether-to-stay",
+        "title": "Decide whether to stay",
+        "scene": "Early in the morning, Joel asks if the two of you should run away.",
+        "instruction": [
+          "Choose “I want to stay.” Then speak to Etho, Jimmy and Scott, and Scar again to get their decisions.",
+          "Return to Cleo and Bdubs at the Crastle with the allies recruited."
+        ],
+        "warning": "Leaving sends you down A Lonely Death even if you made a self-sacrifice promise.",
+        "variants": {
+          "j_bad": {
+            "instruction": [
+              "Choose “I want to leave.” Find Jimmy and Scott and search what remains of the cabin.",
+              "Continue through the route’s encounter with Martyn to reach A Lonely Death."
+            ],
+            "warning": "Staying triggers the war and one of the two other endings."
+          }
+        },
+        "session": "Session 6 · The War"
+      },
+      {
+        "id": "follow-the-battle-s-aftermath",
+        "title": "Follow the battle’s aftermath",
+        "scene": "You’ve returned to the Crastle and the battle scene starts.",
+        "instruction": [
+          "If you avoided the self-sacrifice choices, follow the Grian-flower scene and finish the final gathering to reach A New Family."
+        ],
+        "warning": "If the follow-up is about losing Joel, revisit the promises you made during recruitment in Session 5.",
+        "only": [
+          "j_good",
+          "J_sacrifice"
+        ],
+        "variants": {
+          "J_sacrifice": {
+            "instruction": [
+              "With a self-sacrifice choice made, follow the scene about losing Joel.",
+              "Go through the confrontation with Cleo and finish her flower scene to reach A Violent End."
+            ],
+            "warning": "If the aftermath follows Grian’s flower, the earlier self-sacrifice choice did not register."
+          }
+        },
+        "session": "Session 6 · The War"
+      }
+    ],
+    "tracker": {
+      "title": "Promise tracker",
+      "fields": {
+        "sacrifice": {
+          "label": "Promised to die or take the hit",
+          "yes": "Made",
+          "no": "Avoided"
+        }
+      },
+      "visible": {
+        "j_good": [
+          "sacrifice"
+        ],
+        "J_sacrifice": [
+          "sacrifice"
+        ]
+      },
+      "hints": {
+        "j_good": "Avoid all committed self-sacrifice replies before choosing to stay.",
+        "J_sacrifice": "Make a committed self-sacrifice reply before choosing to stay."
+      }
+    }
+  },
+  {
+    "id": "5",
+    "name": "You Should've Aimed for the Hand",
+    "endings": [
+      {
+        "id": "rwd_ending",
+        "name": "Can we go to the desert?",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "follow-scar-into-the-desert",
+        "title": "Follow Scar into the desert",
+        "scene": "In the village, Scar asks you to play a prank on Etho.",
+        "instruction": [
+          "Discover the hidden library in the village. Take Scar’s Mischief and bring Flint and Steel to Scar at the Mystic Tree.",
+          "Continue Seek Monopoly. Visit the desert, help clear the grove, and go to the village meeting.",
+          "After the creeper and the alliance with Scar, help him retrieve Pizza. Go to the desert bedrolls for the night."
+        ],
+        "warning": "If you made the Bad Boys oath, choose “[Forget.]” at the bedtime reminder to stay with the main story.",
+        "notes": [
+          "If you built a forest hobbit hole, dismantle it or leave it alone to stay with Scar.",
+          "Keep a save here. Routes 2, 5 and 6 branch during Digging In. Route 9 branches the following day."
+        ],
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "accept-martyn-s-library-invitation",
+        "title": "Accept Martyn’s library invitation",
+        "scene": "After Scar’s magic trick, Martyn is waiting for you in the desert.",
+        "instruction": [
+          "Stay on Scar’s path through the tower, cave and magic-trick scenes.",
+          "When Martyn asks Commit a crime with Martyn?, choose “Accept” and finish the conversation."
+        ],
+        "warning": "The earlier village conversation about working under Scar can start Route 2. Keep that conversation friendly toward Scar for this entry.",
+        "session": "Session 2 · Digging In"
+      },
+      {
+        "id": "follow-the-library-scheme",
+        "title": "Follow the library scheme",
+        "scene": "Your journal now lists Do Crimes with Martyn.",
+        "instruction": [
+          "Follow Martyn to the secret library and carry out his scheme.",
+          "Follow Make it up to Ren at Renchanting. Check back on the desert base and finish the scene with Scar."
+        ],
+        "warning": "",
+        "session": "Session 2 · Freedom, An Understanding Of Reprieve"
+      },
+      {
+        "id": "put-together-ren-s-party",
+        "title": "Put together Ren’s party",
+        "scene": "You’re asked to invite everyone and gather party supplies.",
+        "instruction": [
+          "Follow Invite everyone to the party!, Gather Soul Lanterns, and Get some tunes. Bring Ren the pickaxe from Monopoly Mountain when asked.",
+          "Find Scar on the beach for the invitation. Deliver his slice of cake at night.",
+          "Finish the party conversations, then find Scar in the desert to close the day."
+        ],
+        "warning": "",
+        "session": "Session 3 · Bargaining"
+      },
+      {
+        "id": "find-martyn-and-plant-a-garden",
+        "title": "Find Martyn and plant a garden",
+        "scene": "The party is over. Martyn is on the mountain trail.",
+        "instruction": [
+          "Ask Martyn what happened, find a place for the garden, and follow the planting errand.",
+          "Finish Martyn’s night conversation in the desert."
+        ],
+        "warning": "",
+        "session": "Session 4 · Home, Trail Of Debt"
+      },
+      {
+        "id": "investigate-ren-s-death",
+        "title": "Investigate Ren’s death",
+        "scene": "Martyn sends you to the volcano to look for clues.",
+        "instruction": [
+          "Search the volcano, then speak to Skizz and BigB on the mountain.",
+          "Collect testimonies from Joel, Scott, Jimmy, Cleo and Bdubs. Get a bone for Scott if he won’t talk.",
+          "Find Impulse at the beach. Get Tango’s and Etho’s accounts, then see Impulse in the village about the potion.",
+          "Confront Scar in the desert after the journal points you there."
+        ],
+        "warning": "",
+        "session": "Session 5 · Understanding The Missing Link; A Test Of Character"
+      },
+      {
+        "id": "follow-the-trail-to-the-potion-room",
+        "title": "Follow the trail to the potion room",
+        "scene": "Take a Breather tells you to leave the desert.",
+        "instruction": [
+          "Investigate the marsh. Follow the damage and clues through the forest, including scorch marks and broken glass.",
+          "Look for your allies in the village and investigate Impulse’s potion room."
+        ],
+        "warning": "",
+        "session": "Session 6 · The First, The Nothing, The Nothing, The End"
+      },
+      {
+        "id": "reach-the-volcano-confrontation",
+        "title": "Reach the volcano confrontation",
+        "scene": "You wake at the damaged desert base after the potion-room investigation.",
+        "instruction": [
+          "Inspect the damaged base, then follow Scar to the village trial and continue to Dogwarts. Speak to Cleo after resting and head to the volcano for Martyn’s confrontation."
+        ],
+        "warning": "",
+        "session": "Session 7 · You Wanted More Than This"
+      },
+      {
+        "id": "finish-the-last-conversation",
+        "title": "Finish the last conversation",
+        "scene": "The final session opens after the volcano confrontation.",
+        "instruction": [
+          "Speak to Scar and BigB in Flower Valley. Follow the mountain-trail cave scenes, then cross the forest to the beach.",
+          "Finish the beach fight and follow the path back to the desert. Walk to the final interaction near the sword and continue to Can we go to the desert?"
+        ],
+        "warning": "",
+        "session": "Session 8 · A Pigeon Blue Lantern"
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "name": "The Cow Heist",
+    "endings": [
+      {
+        "id": "fr_polycule",
+        "name": "Perennial Garden",
+        "hidden": false
+      },
+      {
+        "id": "fr_monogamy",
+        "name": "Scorched Earth",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "follow-scar-into-the-desert",
+        "title": "Follow Scar into the desert",
+        "scene": "In the village, Scar asks you to play a prank on Etho.",
+        "instruction": [
+          "Discover the hidden library in the village. Take Scar’s Mischief and bring Flint and Steel to Scar at the Mystic Tree.",
+          "Continue Seek Monopoly. Visit the desert, help clear the grove, and go to the village meeting.",
+          "After the creeper and the alliance with Scar, help him retrieve Pizza. Go to the desert bedrolls for the night."
+        ],
+        "warning": "If you made the Bad Boys oath, choose “[Forget.]” at the bedtime reminder to stay with the main story.",
+        "notes": [
+          "If you built a forest hobbit hole, dismantle it or leave it alone to stay with Scar.",
+          "Keep a save here. Routes 2, 5 and 6 branch during Digging In. Route 9 branches the following day."
+        ],
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "join-scott-and-jimmy-s-cow-heist",
+        "title": "Join Scott and Jimmy’s cow heist",
+        "scene": "In the forest, Jimmy and Scott are talking about hidden cows.",
+        "instruction": [
+          "After checking on Pizza and starting the desert base, find Scott and Jimmy.",
+          "Go along with the pinky promise if asked. When they invite you, choose “Okay!”, then “Yes.” at Join the cow heist?"
+        ],
+        "warning": "Saying you have better things to do or changing your mind keeps you on Scar’s main route.",
+        "session": "Session 2 · Digging In"
+      },
+      {
+        "id": "lure-the-cows-and-defend-the-desert",
+        "title": "Lure the cows and defend the desert",
+        "scene": "Scott and Jimmy need Wheat to lure the cows out of hiding.",
+        "instruction": [
+          "Ask Etho for Wheat, return to Scott and Jimmy, and follow them into the hidden entrance in the marsh.",
+          "Help Scar gather Wood and Cacti for Build Defenses. When Pizza disappears, talk to Cleo and follow her clue about the heart of the island.",
+          "Finish the conversation with Scar and Cleo in the desert to reach the next day."
+        ],
+        "warning": "Return to the heist group once you have the Wheat. They lead you to the entrance.",
+        "session": "Session 2 · The Cow Heist"
+      },
+      {
+        "id": "build-tango-s-game",
+        "title": "Build Tango’s game",
+        "scene": "Find Pizza is still active, and after Scar’s death you pick up Keep Busy.",
+        "instruction": [
+          "Follow Cleo’s clue and the Pizza search. Then talk to Tango about his game.",
+          "Gather Sand, Red Jasper, Lava and Stone. Turn them in and finish Scar’s scene by Dare to Flare in Flower Valley."
+        ],
+        "warning": "",
+        "session": "Session 3 · Allies and Enemies"
+      },
+      {
+        "id": "help-with-the-rescue-at-dogwarts",
+        "title": "Help with the rescue at Dogwarts",
+        "scene": "Scar gives you An Explosive Demonstration, then Tango says Scott is in trouble.",
+        "instruction": [
+          "Get Sand and Red Jasper for Scar’s quest.",
+          "When A Rescue Mission starts, head to Dogwarts to help Scott. Finish the reconciliation in Flower Valley."
+        ],
+        "warning": "",
+        "session": "Session 4 · Test of Trust"
+      },
+      {
+        "id": "decide-whether-to-investigate-the-fire",
+        "title": "Decide whether to investigate the fire",
+        "scene": "After the explosion, Jimmy, Scott and Tango meet you and say Flower Valley burned.",
+        "instruction": [
+          "Choose “Of course.” when they ask if you’ll help figure out who started the fire.",
+          "If you initially refuse, you can still choose “Fine. I'll prove it.” or “...Okay. I'll help.”"
+        ],
+        "warning": "Persisting in the refusal locks the Scorched Earth path.",
+        "variants": {
+          "fr_monogamy": {
+            "instruction": [
+              "Choose “I can't... I need to stay with Scar.”",
+              "Choose “Stop trying to get me to throw over Scar to solve your problems.”",
+              "Finish with “I made an oath to Scar. You all can figure it out yourselves, surely.”"
+            ],
+            "warning": "Agreeing to help at any of the three prompts opens the Perennial Garden investigation."
+          }
+        },
+        "session": "Session 5 · Whodunnit"
+      },
+      {
+        "id": "stay-with-scar-through-the-mountain-scene",
+        "title": "Stay with Scar through the mountain scene",
+        "scene": "The group has left and you’re on the branch after refusing the investigation.",
+        "instruction": [
+          "Follow Scar’s forest scenes. Continue to the mountain and finish the final conversation there to reach Scorched Earth."
+        ],
+        "warning": "",
+        "only": [
+          "fr_monogamy"
+        ],
+        "session": "Session 5 · Whodunnit"
+      },
+      {
+        "id": "question-seven-groups-and-return-to-scott",
+        "title": "Question seven groups and return to Scott",
+        "scene": "Your journal starts Who done it? after you agree to investigate.",
+        "instruction": [
+          "Check Scar at the beach, Impulse and Skizz in the forest, and Joel at his forest house.",
+          "Talk to Cleo at the Crastle, Etho and Bdubs in the marsh, BigB on the mountain trail, and Ren and Martyn at Dogwarts.",
+          "Return to Jimmy, Scott and Tango. Finish their accusation dialogue, then find Joel again and hear his confession."
+        ],
+        "warning": "If the group won’t advance the investigation, check which of the seven interviews you missed.",
+        "only": [
+          "fr_polycule"
+        ],
+        "session": "Session 5 · Whodunnit"
+      },
+      {
+        "id": "check-on-the-group-and-bring-armor",
+        "title": "Check on the group and bring armor",
+        "scene": "The valley is burned and Scar asks you to see how everyone is doing.",
+        "instruction": [
+          "Complete How's Everyone Doing? with your allies. For Arm yourself!, get Armor from Joel’s house.",
+          "Continue through the battle to reach Flower Fields."
+        ],
+        "warning": "",
+        "only": [
+          "fr_polycule"
+        ],
+        "session": "Session 6 · Red Madness"
+      },
+      {
+        "id": "finish-at-the-graves",
+        "title": "Finish at the graves",
+        "scene": "Tango asks you to gather Stone for A Resting Place.",
+        "instruction": [
+          "Gather the Stone and finish preparing the graves.",
+          "Go to the final forest scene with Tango. Either response when Martyn winds up to attack continues to Perennial Garden."
+        ],
+        "warning": "",
+        "only": [
+          "fr_polycule"
+        ],
+        "session": "Session 7 · Flower Fields"
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "name": "Welcome Home, Ally",
+    "endings": [
+      {
+        "id": "bb_good_good",
+        "name": "To Have Your Alliances, and Keep Them Too",
+        "hidden": false
+      },
+      {
+        "id": "bb_good_bad",
+        "name": "Together in the Desert",
+        "hidden": false
+      },
+      {
+        "id": "bb_bad_good",
+        "name": "It's Us Until the End",
+        "hidden": false
+      },
+      {
+        "id": "bb_bad_bad",
+        "name": "What Else Did You Expect",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "make-and-remember-the-bad-boys-oath",
+        "title": "Make and remember the Bad Boys oath",
+        "scene": "Jimmy asks for help cornering a brown cow with white spots.",
+        "instruction": [
+          "Accept Amateur Cow Wrangling. Talk to Jimmy again and choose “It's cow time!”.",
+          "After the mishap with Joel’s dog, offer to make it up to Joel by becoming his ally. Finish the scene to make the oath.",
+          "Continue Scar’s opening quests and go to the bedrolls in the desert. Choose “[Remember.]” when the oath comes back to you."
+        ],
+        "warning": "Choosing “[Forget.]” sends you to Route 0. This alliance can also close other opening invitations.",
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "start-the-bakery-and-answer-scar",
+        "title": "Start the bakery and answer Scar",
+        "scene": "Jimmy and Joel want to open Flower Valley and build a bakery.",
+        "instruction": [
+          "Find a firestarter to open the valley. Gather Wood, Stone and Glass, then finish the bakery build.",
+          "Pick “Aye aye, Captain!” to favor Jimmy’s Bread Pirates name, or “Let's sell this name.” to favor Joel’s Bad Bakery.",
+          "For Good with Scar, ask “What happens if I die right away?” at the beach, then “Maybe we could be.”"
+        ],
+        "warning": "",
+        "variants": {
+          "bb_bad_good": {
+            "instruction": [
+              "Open Flower Valley with a firestarter. Gather Wood, Stone and Glass, then finish the bakery build.",
+              "Pick “Aye aye, Captain!” for Jimmy’s name or “Let's sell this name.” for Joel’s. Raise the other boy later if needed.",
+              "To lower Scar’s reputation, ask “What happens if I end up living for a long time?” at the beach, then “Maybe this alliance should have a time limit?”."
+            ]
+          },
+          "bb_bad_bad": {
+            "instruction": [
+              "Open Flower Valley with a firestarter. Gather Wood, Stone and Glass, then finish the bakery build.",
+              "Pick “Aye aye, Captain!” for Jimmy’s name or “Let's sell this name.” for Joel’s. Raise the other boy later if needed.",
+              "To lower Scar’s reputation, ask “What happens if I end up living for a long time?” at the beach, then “Maybe this alliance should have a time limit?”."
+            ]
+          }
+        },
+        "session": "Session 2 · New Bakery on the Rise"
+      },
+      {
+        "id": "deliver-bread-and-handle-the-bakery-meeting",
+        "title": "Deliver bread and handle the bakery meeting",
+        "scene": "The bakery sends you to Skizz in the forest, then to Tango at the beach.",
+        "instruction": [
+          "Complete the two deliveries including Tango’s detour. Return to the bakery where Scar and Jimmy meet.",
+          "Choose “[Calmly talk it out.]” to avoid losing reputation with both Scar and Jimmy."
+        ],
+        "warning": "",
+        "notes": [
+          "“[Take drastic measures.]” lowers both Scar and Jimmy. It can help lower Scar for the split endings if you plan to repair Jimmy’s reputation later."
+        ],
+        "session": "Session 3 · Any Way You Slice It"
+      },
+      {
+        "id": "decide-where-to-get-butter-and-jam",
+        "title": "Decide where to get butter and jam",
+        "scene": "Scar wants butter and jam. You can gather the ingredients or return to the bakery.",
+        "instruction": [
+          "Use berries and milk, or visit the bakery. If you go to the bakery, choose “[Go upstairs.]” to raise Joel’s reputation.",
+          "When Scar asks what’s in your pockets, choose “[Loose flint and steel.]” to raise his reputation.",
+          "At the last prompt with Scar, choose “[Remain as his ally.]” for another increase."
+        ],
+        "warning": "",
+        "variants": {
+          "bb_bad_good": {
+            "instruction": [
+              "Complete Bring Butter and Jam to Scar. If you visit the bakery, going upstairs helps Joel.",
+              "When Scar asks what’s in your pockets, choose “[Loose beach sand.]”.",
+              "At the last prompt with Scar, choose “[Try to leave.]”. These replies lower Scar’s reputation."
+            ]
+          },
+          "bb_bad_bad": {
+            "instruction": [
+              "Complete Bring Butter and Jam to Scar. If you visit the bakery, going upstairs helps Joel.",
+              "When Scar asks what’s in your pockets, choose “[Loose beach sand.]”.",
+              "At the last prompt with Scar, choose “[Try to leave.]”. These replies lower Scar’s reputation."
+            ]
+          }
+        },
+        "session": "Session 3 · Any Way You Slice It"
+      },
+      {
+        "id": "gather-materials-and-handle-joel-s-plan",
+        "title": "Gather materials and handle Joel’s plan",
+        "scene": "Cleo needs desert sand and Joel asks you to gather firewood.",
+        "instruction": [
+          "Finish both errands. Talk to Jimmy while he’s available to raise his reputation.",
+          "At the bakery, stopping Joel raises Jimmy and lowers Joel. Supporting Joel raises Joel and lowers Jimmy. Favor whichever one needs the boost for your goal."
+        ],
+        "warning": "If you need both boys at Good, the Session 5 talks and Flower Valley battle can help restore the relationship you lowered here.",
+        "session": "Session 4 · Things Get Toasty"
+      },
+      {
+        "id": "make-the-fake-death-decision",
+        "title": "Make the fake-death decision",
+        "scene": "Scar is standing by the trap in the desert. The prompt offers to fake your death or abort.",
+        "instruction": [
+          "Choose “[Fake your death.]” to avoid resetting Jimmy and Joel’s reputation to Poor.",
+          "After the grove scene, talk to Jimmy and say “I trust you.” or “You didn't deserve it.”",
+          "Talk to Joel and choose “Cheating?” or “I would.” when prompted to raise Joel’s reputation."
+        ],
+        "warning": "",
+        "variants": {
+          "bb_good_bad": {
+            "instruction": [
+              "Choose “[Abort the plan.]”. This sets Jimmy and Joel to Poor.",
+              "After the grove scene, keep at least one of them below Good. Skip his optional reconciliation lines to avoid raising him."
+            ],
+            "warning": "The battle in Flower Valley raises both Jimmy and Joel. With both already Good, you’ll get a different ending."
+          },
+          "bb_bad_bad": {
+            "instruction": [
+              "Choose “[Abort the plan.]”. This sets Jimmy and Joel to Poor.",
+              "After the grove scene, keep at least one of them below Good. Skip his optional reconciliation lines to avoid raising him."
+            ],
+            "warning": "The battle in Flower Valley raises both Jimmy and Joel. With both already Good, you’ll get a different ending."
+          }
+        },
+        "session": "Session 5 · All Best Laid Plans Go A-Rye"
+      },
+      {
+        "id": "pick-the-last-battlefield",
+        "title": "Pick the last battlefield",
+        "scene": "The story tells you Scar is in the desert and Jimmy and Joel are in Flower Valley. Travel to the battlefield you want.",
+        "instruction": [
+          "Aim for Good with all three. If Scar is already Good, Flower Valley gives Jimmy and Joel one more increase.",
+          "If both boys are already Good and Scar needs a boost, enter the desert battle instead.",
+          "Finish the battle. The game checks all three reputations after the battlefield increase."
+        ],
+        "warning": "The desert raises Scar. Flower Valley raises Jimmy and Joel. Save before choosing so you can inspect or replay the branch.",
+        "track": [
+          "scar",
+          "jimmy",
+          "joel"
+        ],
+        "variants": {
+          "bb_good_bad": {
+            "instruction": [
+              "Go to Scar in the desert to raise his reputation. You want Scar at Good and at least one of Jimmy and Joel below Good.",
+              "Finish the battle and Scar’s parting scene to reach Together in the Desert."
+            ]
+          },
+          "bb_bad_good": {
+            "instruction": [
+              "Go to Flower Valley to raise both boys. You want Jimmy and Joel at Good and Scar below Good.",
+              "Finish the battle to reach It's Us Until the End."
+            ]
+          },
+          "bb_bad_bad": {
+            "instruction": [
+              "With Scar below Good and the boys still at Poor after aborting the plan, go to Flower Valley.",
+              "The valley gives the boys one increase. Keep at least one below Good for What Else Did You Expect."
+            ]
+          }
+        },
+        "session": "Session 5 · All Best Laid Plans Go A-Rye"
+      }
+    ],
+    "tracker": {
+      "title": "Reputation tracker",
+      "fields": {
+        "scar": {
+          "label": "Scar",
+          "yes": "Good",
+          "no": "Below Good"
+        },
+        "jimmy": {
+          "label": "Jimmy",
+          "yes": "Good",
+          "no": "Below Good"
+        },
+        "joel": {
+          "label": "Joel",
+          "yes": "Good",
+          "no": "Below Good"
+        }
+      },
+      "hints": {
+        "bb_good_good": "Scar Good. Jimmy and Joel both Good.",
+        "bb_good_bad": "Scar Good. At least one of Jimmy or Joel below Good.",
+        "bb_bad_good": "Scar below Good. Jimmy and Joel both Good.",
+        "bb_bad_bad": "Scar below Good. At least one of Jimmy or Joel below Good."
+      }
+    }
+  },
+  {
+    "id": "8",
+    "name": "Music is Magic",
+    "endings": [
+      {
+        "id": "ip_truegood",
+        "name": "Dal Segno al Fine",
+        "hidden": false
+      },
+      {
+        "id": "ip_falsegood",
+        "name": "Dal Segno al Coda",
+        "hidden": false
+      },
+      {
+        "id": "ip_aloneflower",
+        "name": "Self-Inflicted Solitude",
+        "hidden": false
+      },
+      {
+        "id": "ip_alone",
+        "name": "Solitude",
+        "hidden": false
+      },
+      {
+        "id": "ip_worst",
+        "name": "Fallen Companions",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "gather-impulse-s-materials",
+        "title": "Gather Impulse’s materials",
+        "scene": "Village: Impulse offers Impulsive Maestro.",
+        "instruction": [
+          "Accept Impulsive Maestro: choose the first option, ending with “brother!”.",
+          "Collect 2 Wood and 1 Diamond, then talk to Impulse again.",
+          "When he asks about your secret, choose “How did you know about that?”.",
+          "Choose “Hmm... I don't know...” to continue, then “All right, all right. You win. I'll take you there.”",
+          "Lead Impulse to the secret library."
+        ],
+        "warning": "Refusing the quest or denying the secret stops this route’s opening. Save before talking to Impulse.",
+        "notes": [
+          "Material hints: Wood is in the forest; the Diamond is on the beach.",
+          "Skeleton fight: “[Charge in and attack!]” or “[Be sneaky.]” both continue.",
+          "Library apology: “It's no big deal. Just talk to me, next time.” or “[You are angry!]” both continue.",
+          "Commotion outside: following Impulse immediately or waiting both lead outside.",
+          "Optional: talk to Skizz and Tango for the reputation opportunities found during playtesting."
+        ],
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower",
+          "ip_alone",
+          "ip_worst"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Gather Impulse’s materials",
+            "scene": "Village: after discovering the hidden library, Impulse offers Impulsive Maestro.",
+            "instruction": [
+              "Accept Impulsive Maestro: choose the first option, ending with “brother!”.",
+              "Collect 2 Wood and 1 Diamond, then talk to Impulse again.",
+              "When he asks about your secret, choose “How did you know about that?”.",
+              "Choose “Hmm... I don't know...” to continue, then “All right, all right. You win. I'll take you there.”",
+              "Lead Impulse to the secret library."
+            ],
+            "warning": "Refusing the quest or denying the secret stops this route’s opening. Save before talking to Impulse. Take this quest before making Jimmy and Joel’s Bad Boys oath.",
+            "notes": [
+              "Material hints: Wood is in the forest; the Diamond is on the beach.",
+              "Skeleton fight: “[Charge in and attack!]” or “[Be sneaky.]” both continue.",
+              "Library apology: “It's no big deal. Just talk to me, next time.” or “[You are angry!]” both continue.",
+              "Commotion outside: following Impulse immediately or waiting both lead outside.",
+              "Optional: talk to Skizz and Tango for the reputation opportunities found during playtesting."
+            ],
+            "session": "Session 1 · Acting in Shelf Interest"
+          },
+          "ip_falsegood": {
+            "title": "Gather Impulse’s materials",
+            "scene": "Village: after discovering the hidden library, Impulse offers Impulsive Maestro.",
+            "instruction": [
+              "Accept Impulsive Maestro: choose the first option, ending with “brother!”.",
+              "Collect 2 Wood and 1 Diamond, then talk to Impulse again.",
+              "When he asks about your secret, choose “How did you know about that?”.",
+              "Choose “Hmm... I don't know...” to continue, then “All right, all right. You win. I'll take you there.”",
+              "Lead Impulse to the secret library."
+            ],
+            "warning": "Refusing the quest or denying the secret stops this route’s opening. Save before talking to Impulse. Take this quest before making Jimmy and Joel’s Bad Boys oath.",
+            "notes": [
+              "Material hints: Wood is in the forest; the Diamond is on the beach.",
+              "Skeleton fight: “[Charge in and attack!]” or “[Be sneaky.]” both continue.",
+              "Library apology: “It's no big deal. Just talk to me, next time.” or “[You are angry!]” both continue.",
+              "Commotion outside: following Impulse immediately or waiting both lead outside.",
+              "Optional: talk to Skizz and Tango for the reputation opportunities found during playtesting."
+            ],
+            "session": "Session 1 · Acting in Shelf Interest"
+          },
+          "ip_aloneflower": {
+            "title": "Gather Impulse’s materials",
+            "scene": "Village: after discovering the hidden library, Impulse offers Impulsive Maestro.",
+            "instruction": [
+              "Accept Impulsive Maestro: choose the first option, ending with “brother!”.",
+              "Collect 2 Wood and 1 Diamond, then talk to Impulse again.",
+              "When he asks about your secret, choose “How did you know about that?”.",
+              "Choose “Hmm... I don't know...” to continue, then “All right, all right. You win. I'll take you there.”",
+              "Lead Impulse to the secret library."
+            ],
+            "warning": "Refusing the quest or denying the secret stops this route’s opening. Save before talking to Impulse. Take this quest before making Jimmy and Joel’s Bad Boys oath.",
+            "notes": [
+              "Material hints: Wood is in the forest; the Diamond is on the beach.",
+              "Skeleton fight: “[Charge in and attack!]” or “[Be sneaky.]” both continue.",
+              "Library apology: “It's no big deal. Just talk to me, next time.” or “[You are angry!]” both continue.",
+              "Commotion outside: following Impulse immediately or waiting both lead outside.",
+              "Optional: talk to Skizz and Tango for the reputation opportunities found during playtesting."
+            ],
+            "session": "Session 1 · Acting in Shelf Interest"
+          },
+          "ip_alone": {
+            "title": "Gather Impulse’s materials",
+            "scene": "Village: after discovering the hidden library, Impulse offers Impulsive Maestro.",
+            "instruction": [
+              "Accept Impulsive Maestro: choose the first option, ending with “brother!”.",
+              "Collect 2 Wood and 1 Diamond, then talk to Impulse again.",
+              "When he asks about your secret, choose “How did you know about that?”.",
+              "Choose “Hmm... I don't know...” to continue, then “All right, all right. You win. I'll take you there.”",
+              "Lead Impulse to the secret library."
+            ],
+            "warning": "Refusing the quest or denying the secret stops this route’s opening. Save before talking to Impulse. Take this quest before making Jimmy and Joel’s Bad Boys oath.",
+            "notes": [
+              "Material hints: Wood is in the forest; the Diamond is on the beach.",
+              "Skeleton fight: “[Charge in and attack!]” or “[Be sneaky.]” both continue.",
+              "Library apology: “It's no big deal. Just talk to me, next time.” or “[You are angry!]” both continue.",
+              "Commotion outside: following Impulse immediately or waiting both lead outside.",
+              "Optional: talk to Skizz and Tango for the reputation opportunities found during playtesting."
+            ],
+            "session": "Session 1 · Acting in Shelf Interest"
+          },
+          "ip_worst": {
+            "title": "Gather Impulse’s materials",
+            "scene": "Village: after discovering the hidden library, Impulse offers Impulsive Maestro.",
+            "instruction": [
+              "Accept Impulsive Maestro: choose the first option, ending with “brother!”.",
+              "Collect 2 Wood and 1 Diamond, then talk to Impulse again.",
+              "When he asks about your secret, choose “How did you know about that?”.",
+              "Choose “Hmm... I don't know...” to continue, then “All right, all right. You win. I'll take you there.”",
+              "Lead Impulse to the secret library."
+            ],
+            "warning": "Refusing the quest or denying the secret stops this route’s opening. Save before talking to Impulse. Take this quest before making Jimmy and Joel’s Bad Boys oath.",
+            "notes": [
+              "Material hints: Wood is in the forest; the Diamond is on the beach.",
+              "Skeleton fight: “[Charge in and attack!]” or “[Be sneaky.]” both continue.",
+              "Library apology: “It's no big deal. Just talk to me, next time.” or “[You are angry!]” both continue.",
+              "Commotion outside: following Impulse immediately or waiting both lead outside.",
+              "Optional: talk to Skizz and Tango for the reputation opportunities found during playtesting."
+            ],
+            "session": "Session 1 · Acting in Shelf Interest"
+          }
+        },
+        "session": "Session 1 · Acting in Shelf Interest"
+      },
+      {
+        "id": "refuse-to-help-pearl-or-impulse",
+        "title": "Refuse to help Pearl or Impulse",
+        "scene": "Pearl asks for food. If you help her, Impulse later asks for help cleaning the library. Either request can lead to Solitude.",
+        "instruction": [
+          "At How Hungry?, choose “sorry i'm a... one of those people who don't eat the meat”.",
+          "When Pearl asks again, choose “Not my problem.”",
+          "Choose “You're a big, strong wolf. You can find your own food easily.”",
+          "Choose “Oh my god, can you stop pestering me? I already said no!”",
+          "After Pearl leaves to find food, talk to Impulse in the village and finish the conversation."
+        ],
+        "warning": "Agreeing to help at any of Pearl’s prompts keeps her quest going. You can still reach Solitude through Impulse’s cleaning request or the Session 3 alternative.",
+        "notes": [
+          "Help Pearl get food, then return to Impulse in the village.",
+          "When he asks you to clean the library, choose “Do I have to? I'm not big on cleaning.”",
+          "Choose “You can manage it yourself, yeah? I'm good.”, then “I said I don't wanna help. Quit asking and leave me alone.”",
+          "Talk to Impulse again in the village and finish the conversation."
+        ],
+        "notesLabel": "Alternate path · Impulse’s library cleaning",
+        "choiceLabel": "Earliest path · Pearl’s food request",
+        "nextLabel": "Session 3 alternative",
+        "only": [
+          "ip_alone"
+        ],
+        "session": "Session 2 · Music and a Canine Companion"
+      },
+      {
+        "id": "decline-to-make-up-with-pearl",
+        "title": "Decline to make up with Pearl",
+        "scene": "This path starts at the cow in Session 2 and ends when Pearl is still upset with you in Session 3.",
+        "instruction": [
+          "In Session 2, accept How Hungry? and go to the cow with Pearl. When she asks you to handle the cow, choose “Dude, I already did the hard part of bringing you to a cow.”",
+          "Help Impulse clean the library, then finish Forgotten Music Box to reach Session 3.",
+          "Accept Impulse’s Is Etho Magical? offer. Talk to Pearl in the village when she follows you. Choose “nay” at the You Mad, Bro? offer.",
+          "Talk to Impulse in the village and finish the conversation to unlock Solitude."
+        ],
+        "warning": "If you give Pearl the meat yourself in Session 2, the You Mad, Bro? offer is skipped.",
+        "only": [
+          "ip_alone"
+        ],
+        "session": "Session 3 · May I Have This Dance?"
+      },
+      {
+        "id": "help-pearl-and-impulse",
+        "title": "Help Pearl and Impulse",
+        "scene": "Pearl asks for food; Impulse asks for help cleaning the library.",
+        "instruction": [
+          "How Hungry?: when Pearl asks “Can you help me find something to eat?”, accept her food quest.",
+          "If you initially refuse, choose “Okay, I'll help you find something to eat.” when she says “I'm so hungry, Grian...”.",
+          "Help Pearl find a cow in the forest and give her the meat.",
+          "Library cleaning: choose “A cleaner place to sleep sounds great to me, so sure!”.",
+          "Forgotten Music Box: find it in the library, return to Impulse, then follow the quest to play it in the forest."
+        ],
+        "warning": "Keep accepting help requests. Repeated refusals can change the route or end an offer.",
+        "notes": [
+          "Pearl’s human-form reveal: choose the response asking who she is, then “So is Moon your actual name?”.",
+          "Impulse’s cleaning jokes: either response continues.",
+          "These choices do not add ending evidence. Optional reputation and art effects are not fully mapped."
+        ],
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower",
+          "ip_worst"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Help Pearl and Impulse",
+            "scene": "Pearl asks for food; Impulse asks for help cleaning the library.",
+            "instruction": [
+              "How Hungry?: when Pearl asks “Can you help me find something to eat?”, accept her food quest.",
+              "If you initially refuse, choose “Okay, I'll help you find something to eat.” when she says “I'm so hungry, Grian...”.",
+              "Help Pearl find a cow in the forest and give her the meat.",
+              "Library cleaning: choose “A cleaner place to sleep sounds great to me, so sure!”.",
+              "Forgotten Music Box: find it in the library, return to Impulse, then follow the quest to play it in the forest."
+            ],
+            "warning": "Keep accepting help requests. Repeated refusals can change the route or end an offer.",
+            "notes": [
+              "Pearl’s human-form reveal: choose the response asking who she is, then “So is Moon your actual name?”.",
+              "Impulse’s cleaning jokes: either response continues.",
+              "These choices do not add ending evidence. Optional reputation and art effects are not fully mapped."
+            ],
+            "session": "Session 2 · Music and a Canine Companion"
+          },
+          "ip_falsegood": {
+            "title": "Help Pearl and Impulse",
+            "scene": "Pearl asks for food; Impulse asks for help cleaning the library.",
+            "instruction": [
+              "How Hungry?: when Pearl asks “Can you help me find something to eat?”, accept her food quest.",
+              "If you initially refuse, choose “Okay, I'll help you find something to eat.” when she says “I'm so hungry, Grian...”.",
+              "Help Pearl find a cow in the forest and give her the meat.",
+              "Library cleaning: choose “A cleaner place to sleep sounds great to me, so sure!”.",
+              "Forgotten Music Box: find it in the library, return to Impulse, then follow the quest to play it in the forest."
+            ],
+            "warning": "Keep accepting help requests. Repeated refusals can change the route or end an offer.",
+            "notes": [
+              "Pearl’s human-form reveal: choose the response asking who she is, then “So is Moon your actual name?”.",
+              "Impulse’s cleaning jokes: either response continues.",
+              "These choices do not add ending evidence. Optional reputation and art effects are not fully mapped."
+            ],
+            "session": "Session 2 · Music and a Canine Companion"
+          },
+          "ip_aloneflower": {
+            "title": "Help Pearl and Impulse",
+            "scene": "Pearl asks for food; Impulse asks for help cleaning the library.",
+            "instruction": [
+              "How Hungry?: when Pearl asks “Can you help me find something to eat?”, accept her food quest.",
+              "If you initially refuse, choose “Okay, I'll help you find something to eat.” when she says “I'm so hungry, Grian...”.",
+              "Help Pearl find a cow in the forest and give her the meat.",
+              "Library cleaning: choose “A cleaner place to sleep sounds great to me, so sure!”.",
+              "Forgotten Music Box: find it in the library, return to Impulse, then follow the quest to play it in the forest."
+            ],
+            "warning": "Keep accepting help requests. Repeated refusals can change the route or end an offer.",
+            "notes": [
+              "Pearl’s human-form reveal: choose the response asking who she is, then “So is Moon your actual name?”.",
+              "Impulse’s cleaning jokes: either response continues.",
+              "These choices do not add ending evidence. Optional reputation and art effects are not fully mapped."
+            ],
+            "session": "Session 2 · Music and a Canine Companion"
+          },
+          "ip_worst": {
+            "title": "Help Pearl and Impulse",
+            "scene": "Pearl asks for food; Impulse asks for help cleaning the library.",
+            "instruction": [
+              "How Hungry?: when Pearl asks “Can you help me find something to eat?”, accept her food quest.",
+              "If you initially refuse, choose “Okay, I'll help you find something to eat.” when she says “I'm so hungry, Grian...”.",
+              "Help Pearl find a cow in the forest and give her the meat.",
+              "Library cleaning: choose “A cleaner place to sleep sounds great to me, so sure!”.",
+              "Forgotten Music Box: find it in the library, return to Impulse, then follow the quest to play it in the forest."
+            ],
+            "warning": "Keep accepting help requests. Repeated refusals can change the route or end an offer.",
+            "notes": [
+              "Pearl’s human-form reveal: choose the response asking who she is, then “So is Moon your actual name?”.",
+              "Impulse’s cleaning jokes: either response continues.",
+              "These choices do not add ending evidence. Optional reputation and art effects are not fully mapped."
+            ],
+            "session": "Session 2 · Music and a Canine Companion"
+          }
+        },
+        "session": "Session 2 · Music and a Canine Companion"
+      },
+      {
+        "id": "trade-with-etho",
+        "title": "Trade with Etho",
+        "scene": "Etho offers a Red Jasper trade.",
+        "instruction": [
+          "Accept Logos Pathos Etho('s Red Jasper): choose “yay”.",
+          "Collect 5 Red Jasper and return to Etho.",
+          "Record Collected after completing the trade."
+        ],
+        "warning": {
+          "fine": "Fine needs this evidence.",
+          "default": "You can skip Etho’s trade and record Skipped here. One skipped source is enough to keep your total below 3."
+        },
+        "track": [
+          "etho"
+        ],
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower",
+          "ip_worst"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Trade with Etho",
+            "scene": "Etho offers a Red Jasper trade.",
+            "instruction": [
+              "Accept Logos Pathos Etho('s Red Jasper): choose “yay”.",
+              "Collect 5 Red Jasper and return to Etho.",
+              "Record Collected after completing the trade."
+            ],
+            "warning": "Fine needs this evidence.",
+            "track": [
+              "etho"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          },
+          "ip_falsegood": {
+            "title": "Trade with Etho",
+            "scene": "Etho offers a Red Jasper trade.",
+            "instruction": [
+              "Accept Logos Pathos Etho('s Red Jasper): choose “yay”.",
+              "Collect 5 Red Jasper and return to Etho.",
+              "Record Collected after completing the trade."
+            ],
+            "warning": "You can skip Etho’s trade and record Skipped here. One skipped source is enough to keep your total below 3.",
+            "track": [
+              "etho"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          },
+          "ip_aloneflower": {
+            "title": "Trade with Etho",
+            "scene": "Etho offers a Red Jasper trade.",
+            "instruction": [
+              "Accept Logos Pathos Etho('s Red Jasper): choose “yay”.",
+              "Collect 5 Red Jasper and return to Etho.",
+              "Record Collected after completing the trade."
+            ],
+            "warning": "You can skip Etho’s trade and record Skipped here. One skipped source is enough to keep your total below 3.",
+            "track": [
+              "etho"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          },
+          "ip_worst": {
+            "title": "Talk to Etho",
+            "scene": "Etho offers a Red Jasper trade.",
+            "instruction": [
+              "Talk to Etho and choose “yay” to accept the Red Jasper trade or “nay” to skip it.",
+              "Return to Impulse and continue the story. The trade is optional for this ending."
+            ],
+            "warning": "",
+            "track": [
+              "etho"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          }
+        },
+        "session": "Session 3 · May I Have This Dance?"
+      },
+      {
+        "id": "dance-with-pearl",
+        "title": "Dance with Pearl",
+        "scene": "Library: Impulse teaches you to dance; Pearl hesitates to join.",
+        "instruction": {
+          "fine": [
+            "Choose “You sure? C'mon, Pearl, it'll be fun!”.",
+            "Finish the scene and record Collected."
+          ],
+          "default": [
+            "An easy way to skip one evidence point is to choose “We'll teach you some other time then.” and record Skipped.",
+            "Already skipped Etho’s trade or planning to skip Jimmy’s flowers? You can invite Pearl instead. Record what you actually choose."
+          ]
+        },
+        "warning": {
+          "fine": "Putting off Pearl’s lesson skips evidence needed for Fine.",
+          "default": "Any one skipped evidence source is enough to open the Music Box choice at Impulse’s flower."
+        },
+        "track": [
+          "pearl"
+        ],
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower",
+          "ip_worst"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Dance with Pearl",
+            "scene": "Library: Impulse teaches you to dance; Pearl hesitates to join.",
+            "instruction": [
+              "Choose “You sure? C'mon, Pearl, it'll be fun!”.",
+              "Finish the scene and record Collected."
+            ],
+            "warning": "Putting off Pearl’s lesson skips evidence needed for Fine.",
+            "track": [
+              "pearl"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          },
+          "ip_falsegood": {
+            "title": "Dance with Pearl",
+            "scene": "Library: Impulse teaches you to dance; Pearl hesitates to join.",
+            "instruction": [
+              "An easy way to skip one evidence point is to choose “We'll teach you some other time then.” and record Skipped.",
+              "Already skipped Etho’s trade or planning to skip Jimmy’s flowers? You can invite Pearl instead. Record what you actually choose."
+            ],
+            "warning": "Any one skipped evidence source is enough to open the Music Box choice at Impulse’s flower.",
+            "track": [
+              "pearl"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          },
+          "ip_aloneflower": {
+            "title": "Dance with Pearl",
+            "scene": "Library: Impulse teaches you to dance; Pearl hesitates to join.",
+            "instruction": [
+              "An easy way to skip one evidence point is to choose “We'll teach you some other time then.” and record Skipped.",
+              "Already skipped Etho’s trade or planning to skip Jimmy’s flowers? You can invite Pearl instead. Record what you actually choose."
+            ],
+            "warning": "Any one skipped evidence source is enough to open the Music Box choice at Impulse’s flower.",
+            "track": [
+              "pearl"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          },
+          "ip_worst": {
+            "title": "Dance with Pearl",
+            "scene": "Library: Impulse teaches you to dance; Pearl hesitates to join.",
+            "instruction": [
+              "When Pearl hesitates to join the dance, you can invite her or offer to teach her another time.",
+              "Finish the scene to reach Session 4."
+            ],
+            "warning": "",
+            "track": [
+              "pearl"
+            ],
+            "notes": null,
+            "session": "Session 3 · May I Have This Dance?"
+          }
+        },
+        "session": "Session 3 · May I Have This Dance?"
+      },
+      {
+        "id": "gather-flowers-for-jimmy",
+        "title": "Gather flowers for Jimmy",
+        "scene": "Scar sends you to Flower Valley, where Jimmy offers a flower quest.",
+        "instruction": [
+          "A Flowery Meet Up: choose “yay” when Scar asks you to visit Flower Valley.",
+          "Hired as a Temporary Florist: choose “yay” to help Jimmy.",
+          "Gather the flowers, return them to Jimmy, then record Collected."
+        ],
+        "warning": {
+          "fine": "Accept Scar’s quest to stay on this route. Fine also needs the evidence from Jimmy’s quest.",
+          "default": "Accept Scar’s quest to reach Flower Valley. You can decline Jimmy’s separate flower quest and record Skipped."
+        },
+        "notes": [
+          "Jimmy’s dialogue before the quest offer: either option reaches the offer.",
+          "Later, “[Help Crastle!]” and “[Help Dogwarts!]” lead to different battle scenes. Neither adds ending evidence."
+        ],
+        "track": [
+          "jimmy"
+        ],
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower",
+          "ip_worst"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Gather flowers for Jimmy",
+            "scene": "Scar sends you to Flower Valley, where Jimmy offers a flower quest.",
+            "instruction": [
+              "A Flowery Meet Up: choose “yay” when Scar asks you to visit Flower Valley.",
+              "Hired as a Temporary Florist: choose “yay” to help Jimmy.",
+              "Gather the flowers, return them to Jimmy, then record Collected."
+            ],
+            "warning": "Accept Scar’s quest to stay on this route. Fine also needs the evidence from Jimmy’s quest.",
+            "notes": [
+              "Jimmy’s dialogue before the quest offer: either option reaches the offer.",
+              "Later, “[Help Crastle!]” and “[Help Dogwarts!]” lead to different battle scenes. Neither adds ending evidence."
+            ],
+            "track": [
+              "jimmy"
+            ],
+            "session": "Session 4 · Circles and Circles and Circles..."
+          },
+          "ip_falsegood": {
+            "title": "Gather flowers for Jimmy",
+            "scene": "Scar sends you to Flower Valley, where Jimmy offers a flower quest.",
+            "instruction": [
+              "A Flowery Meet Up: choose “yay” when Scar asks you to visit Flower Valley.",
+              "Hired as a Temporary Florist: choose “yay” to help Jimmy.",
+              "Gather the flowers, return them to Jimmy, then record Collected."
+            ],
+            "warning": "Accept Scar’s quest to reach Flower Valley. You can decline Jimmy’s separate flower quest and record Skipped.",
+            "notes": [
+              "Jimmy’s dialogue before the quest offer: either option reaches the offer.",
+              "Later, “[Help Crastle!]” and “[Help Dogwarts!]” lead to different battle scenes. Neither adds ending evidence."
+            ],
+            "track": [
+              "jimmy"
+            ],
+            "session": "Session 4 · Circles and Circles and Circles..."
+          },
+          "ip_aloneflower": {
+            "title": "Gather flowers for Jimmy",
+            "scene": "Scar sends you to Flower Valley, where Jimmy offers a flower quest.",
+            "instruction": [
+              "A Flowery Meet Up: choose “yay” when Scar asks you to visit Flower Valley.",
+              "Hired as a Temporary Florist: choose “yay” to help Jimmy.",
+              "Gather the flowers, return them to Jimmy, then record Collected."
+            ],
+            "warning": "Accept Scar’s quest to reach Flower Valley. You can decline Jimmy’s separate flower quest and record Skipped.",
+            "notes": [
+              "Jimmy’s dialogue before the quest offer: either option reaches the offer.",
+              "Later, “[Help Crastle!]” and “[Help Dogwarts!]” lead to different battle scenes. Neither adds ending evidence."
+            ],
+            "track": [
+              "jimmy"
+            ],
+            "session": "Session 4 · Circles and Circles and Circles..."
+          },
+          "ip_worst": {
+            "title": "Visit Flower Valley",
+            "scene": "Scar sends you to Flower Valley, where Jimmy offers a flower quest.",
+            "instruction": [
+              "Choose “yay” when Scar offers A Flowery Meet Up.",
+              "Jimmy’s separate flower quest is optional. Either answer lets you continue to Scott."
+            ],
+            "warning": "",
+            "track": [
+              "jimmy"
+            ],
+            "notes": null,
+            "session": "Session 4 · Circles and Circles and Circles..."
+          }
+        },
+        "session": "Session 4 · Circles and Circles and Circles..."
+      },
+      {
+        "id": "take-the-music-box",
+        "title": "Take the Music Box",
+        "scene": "Impulse holds out the Music Box in the village.",
+        "instruction": [
+          "Choose “[Take the Music Box.]” to continue. If you refuse, Impulse asks again.",
+          "Continue with Impulse and Pearl into the desert battle. When Martyn attacks, choose “Pearl, run!” to take the forest path.",
+          "If you choose “Pearl, kill him!” and continue with “[Stay silent. Don't distract her.]”, the desert scene leads to Fallen Companions."
+        ],
+        "warning": "Only the later choice about playing the box at Impulse’s flower changes the music-box ending.",
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower"
+        ],
+        "session": "Session 5 · Try again?"
+      },
+      {
+        "id": "face-bdubs",
+        "title": "Face Bdubs",
+        "scene": "Forest: after Impulse dies, you confront Bdubs.",
+        "instruction": [
+          "Grian kills Bdubs: choose “[Kill him.]” and continue the fight. Pearl’s final prompt will not appear.",
+          "Pearl kills Bdubs: choose “What—why—?”, then “[You should kill him. You want to kill him. But...]”, then “Wait—!”.",
+          "On Pearl’s path, answer “[Yes. You do.]” when asked “[Do you really want Bdubs to die?]”."
+        ],
+        "warning": "Both paths let you continue. On Pearl’s path, “Pearl, wait—!” leads to Fallen Companions. Your evidence total determines which choices you’ll see at Impulse’s flower.",
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower",
+          "ip_worst"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Face Bdubs",
+            "scene": "Forest: after Impulse dies, you confront Bdubs.",
+            "instruction": [
+              "Grian kills Bdubs: choose “[Kill him.]” and continue the fight. Pearl’s final prompt will not appear.",
+              "Pearl kills Bdubs: choose “What—why—?”, then “[You should kill him. You want to kill him. But...]”, then “Wait—!”.",
+              "On Pearl’s path, answer “[Yes. You do.]” when asked “[Do you really want Bdubs to die?]”."
+            ],
+            "warning": "Both paths let you continue. On Pearl’s path, “Pearl, wait—!” leads to Fallen Companions. Your evidence total determines which choices you’ll see at Impulse’s flower.",
+            "notes": null,
+            "session": "Session 5 · Try again?"
+          },
+          "ip_falsegood": {
+            "title": "Face Bdubs",
+            "scene": "Forest: after Impulse dies, you confront Bdubs.",
+            "instruction": [
+              "Grian kills Bdubs: choose “[Kill him.]” and continue the fight. Pearl’s final prompt will not appear.",
+              "Pearl kills Bdubs: choose “What—why—?”, then “[You should kill him. You want to kill him. But...]”, then “Wait—!”.",
+              "On Pearl’s path, answer “[Yes. You do.]” when asked “[Do you really want Bdubs to die?]”."
+            ],
+            "warning": "Both paths let you continue. On Pearl’s path, “Pearl, wait—!” leads to Fallen Companions. Your evidence total determines which choices you’ll see at Impulse’s flower.",
+            "notes": null,
+            "session": "Session 5 · Try again?"
+          },
+          "ip_aloneflower": {
+            "title": "Face Bdubs",
+            "scene": "Forest: after Impulse dies, you confront Bdubs.",
+            "instruction": [
+              "Grian kills Bdubs: choose “[Kill him.]” and continue the fight. Pearl’s final prompt will not appear.",
+              "Pearl kills Bdubs: choose “What—why—?”, then “[You should kill him. You want to kill him. But...]”, then “Wait—!”.",
+              "On Pearl’s path, answer “[Yes. You do.]” when asked “[Do you really want Bdubs to die?]”."
+            ],
+            "warning": "Both paths let you continue. On Pearl’s path, “Pearl, wait—!” leads to Fallen Companions. Your evidence total determines which choices you’ll see at Impulse’s flower.",
+            "notes": null,
+            "session": "Session 5 · Try again?"
+          },
+          "ip_worst": {
+            "title": "Face Martyn or Bdubs",
+            "scene": "Take the Music Box when Impulse offers it in the village. Later, you can reach this ending in the desert with Martyn or in the forest with Bdubs. Both paths work with any evidence total.",
+            "instruction": [
+              "When Martyn attacks in the desert, choose “Pearl, run!” to continue to the forest.",
+              "After Impulse dies, choose “What—why—?”, then “[You should kill him. You want to kill him. But...]”.",
+              "Choose “Wait—!” when Bdubs lunges. At “[Do you really want Bdubs to die?]”, choose “Pearl, wait—!” and finish the scene."
+            ],
+            "warning": "Choosing “[Kill him.]” as Grian skips the final Pearl prompt. Save before the confrontation if you want to revisit the choice.",
+            "notes": [
+              "At “[Who should you help?]”, either side leads to the encounter with Martyn.",
+              "When Pearl approaches during Martyn’s attack, choose “Pearl, kill him!”.",
+              "Then choose “[Stay silent. Don't distract her.]” and finish the scene to unlock Fallen Companions."
+            ],
+            "notesLabel": "Earlier path · Desert battle",
+            "choiceLabel": "Forest path · Bdubs",
+            "session": "Session 5 · Try again?"
+          }
+        },
+        "session": "Session 5 · Try again?"
+      },
+      {
+        "id": "return-to-impulse-s-flower",
+        "title": "Return to Impulse’s flower",
+        "scene": "Your evidence from Etho’s trade, Pearl’s dance, and Jimmy’s flowers determines the final branch.",
+        "instruction": {
+          "fine": [
+            "Collect all 3 evidence points.",
+            "At Impulse’s flower, choose “[Play the Music Box.]” and follow the revival scene."
+          ],
+          "coda": [
+            "Have fewer than 3 evidence points.",
+            "Choose “[Play the Music Box.]”, then “[Yes.]” to reset the loop."
+          ],
+          "solitude": [
+            "Arrive with 0–2 evidence points. Find Impulse’s blue forget-me-nots in the forest and finish the conversation with Pearl.",
+            "At the flower, choose “[Don't play the Music Box.]” at all three offers. If you chose to play at the first offer, you can still choose “[No.]” at the loop-reset prompt and refuse the next two offers.",
+            "When Pearl reaches for the box, choose “[No!!]”, then “[Dodge her grab.]”, “[Throw the Music Box to the ground.]”, and “[Destroy it.]”.",
+            "Finish the scene to unlock Self-Inflicted Solitude."
+          ]
+        },
+        "warning": {
+          "fine": "If you see the loop-reset prompt, evidence is missing. Reload an earlier save to collect it.",
+          "coda": "All 3 evidence points lead to revival. Repeatedly refusing to play and then destroying the Music Box leads to Self-Inflicted Solitude.",
+          "solitude": "All 3 evidence points lead to Impulse’s revival branch. On the 0–2 evidence path, confirming the reset or playing at either later offer leads to Dal Segno al Coda."
+        },
+        "only": [
+          "ip_truegood",
+          "ip_falsegood",
+          "ip_aloneflower"
+        ],
+        "variants": {
+          "ip_truegood": {
+            "title": "Return to Impulse’s flower",
+            "scene": "Your evidence from Etho’s trade, Pearl’s dance, and Jimmy’s flowers determines the final branch.",
+            "instruction": [
+              "Collect all 3 evidence points.",
+              "At Impulse’s flower, choose “[Play the Music Box.]” and follow the revival scene."
+            ],
+            "warning": "If you see the loop-reset prompt, evidence is missing. Reload an earlier save to collect it.",
+            "notes": null,
+            "session": "Session 5 · Try again?"
+          },
+          "ip_falsegood": {
+            "title": "Return to Impulse’s flower",
+            "scene": "Your evidence from Etho’s trade, Pearl’s dance, and Jimmy’s flowers determines the final branch.",
+            "instruction": [
+              "Have fewer than 3 evidence points.",
+              "Choose “[Play the Music Box.]”, then “[Yes.]” to reset the loop."
+            ],
+            "warning": "All 3 evidence points lead to revival. Repeatedly refusing to play and then destroying the Music Box leads to Self-Inflicted Solitude.",
+            "notes": null,
+            "session": "Session 5 · Try again?"
+          },
+          "ip_aloneflower": {
+            "title": "Return to Impulse’s flower",
+            "scene": "Your evidence from Etho’s trade, Pearl’s dance, and Jimmy’s flowers determines the final branch.",
+            "instruction": [
+              "Arrive with 0–2 evidence points. Find Impulse’s blue forget-me-nots in the forest and finish the conversation with Pearl.",
+              "At the flower, choose “[Don't play the Music Box.]” at all three offers. If you chose to play at the first offer, you can still choose “[No.]” at the loop-reset prompt and refuse the next two offers.",
+              "When Pearl reaches for the box, choose “[No!!]”, then “[Dodge her grab.]”, “[Throw the Music Box to the ground.]”, and “[Destroy it.]”.",
+              "Finish the scene to unlock Self-Inflicted Solitude."
+            ],
+            "warning": "All 3 evidence points lead to Impulse’s revival branch. On the 0–2 evidence path, confirming the reset or playing at either later offer leads to Dal Segno al Coda.",
+            "notes": null,
+            "session": "Session 5 · Try again?"
+          }
+        },
+        "session": "Session 5 · Try again?"
+      }
+    ],
+    "tracker": {
+      "title": "Evidence tracker",
+      "count": true,
+      "fields": {
+        "etho": {
+          "label": "Etho’s trade",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "pearl": {
+          "label": "Pearl’s dance",
+          "yes": "Collected",
+          "no": "Skipped"
+        },
+        "jimmy": {
+          "label": "Jimmy’s flowers",
+          "yes": "Collected",
+          "no": "Skipped"
+        }
+      },
+      "visible": {
+        "ip_truegood": [
+          "etho",
+          "pearl",
+          "jimmy"
+        ],
+        "ip_falsegood": [
+          "etho",
+          "pearl",
+          "jimmy"
+        ],
+        "ip_aloneflower": [
+          "etho",
+          "pearl",
+          "jimmy"
+        ]
+      },
+      "hints": {
+        "ip_truegood": "Collect all three evidence points.",
+        "ip_falsegood": "Skip at least one source to open the Music Box choice at Impulse’s flower.",
+        "ip_aloneflower": "Skip at least one source to open the Music Box choice at Impulse’s flower."
+      }
+    }
+  },
+  {
+    "id": "9",
+    "name": "The Court of Last Chances",
+    "endings": [
+      {
+        "id": "fc_ending1",
+        "name": "A Home Where You Are",
+        "hidden": false
+      },
+      {
+        "id": "fc_ending2",
+        "name": "Minutes Past Midnight",
+        "hidden": false
+      },
+      {
+        "id": "fc_ending3",
+        "name": "Dusk to Dawn",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "follow-scar-into-the-desert",
+        "title": "Follow Scar into the desert",
+        "scene": "In the village, Scar asks you to play a prank on Etho.",
+        "instruction": [
+          "Discover the hidden library in the village. Take Scar’s Mischief and bring Flint and Steel to Scar at the Mystic Tree.",
+          "Continue Seek Monopoly. Visit the desert, help clear the grove, and go to the village meeting.",
+          "After the creeper and the alliance with Scar, help him retrieve Pizza. Go to the desert bedrolls for the night."
+        ],
+        "warning": "If you made the Bad Boys oath, choose “[Forget.]” at the bedtime reminder to stay with the main story.",
+        "notes": [
+          "If you built a forest hobbit hole, dismantle it or leave it alone to stay with Scar.",
+          "Keep a save here. Routes 2, 5 and 6 branch during Digging In. Route 9 branches the following day."
+        ],
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "stay-with-scar-until-the-goose-appears",
+        "title": "Stay with Scar until the goose appears",
+        "scene": "Scar is setting up the desert base and the other alliances begin making offers.",
+        "instruction": [
+          "Check on Pizza, collect Sandstone for the tower, and follow Scar’s errands through the cave and magic trick.",
+          "Decline the cow heist and Martyn’s library invitation. In the village say working with Scar is enjoyable.",
+          "Finish the day with Scar to enter Acquire Hardware. And Cows."
+        ],
+        "warning": "",
+        "session": "Session 2 · Digging In"
+      },
+      {
+        "id": "follow-the-goose-into-the-grove",
+        "title": "Follow the goose into the grove",
+        "scene": "A goose runs into a break in the trees in the forest.",
+        "instruction": [
+          "Choose “[Follow it.]”. At Sabotage the Mystic Tree Grove?, choose “Yes”.",
+          "Find Scar in the desert to start Investigate the Grove. Return to the grove with him and follow the cutscene."
+        ],
+        "warning": "Following the goose gives you a second choice. You must agree to sabotage to open the Court branch.",
+        "session": "Session 3 · Acquire Hardware. And Cows"
+      },
+      {
+        "id": "clear-rubble-for-queen-lizzie",
+        "title": "Clear rubble for Queen Lizzie",
+        "scene": "In the throne room, Lizzie puts you and Scar to work.",
+        "instruction": [
+          "When Mumbo waits for a laugh at his joke, choose “Pfft.” to start on better terms.",
+          "Clear rubble around the grove and return for the last throne-room scene. Ask Lizzie for more time."
+        ],
+        "warning": "",
+        "variants": {
+          "fc_ending2": {
+            "instruction": [
+              "When Mumbo waits for a laugh, choose “I hope your swing is better than your jokes.” This starts him at Poor reputation.",
+              "Clear the rubble and return to Lizzie to ask for more time."
+            ],
+            "warning": "Keeping even one of the four court friends below Good is enough for Minutes Past Midnight."
+          }
+        },
+        "session": "Session 3 · Out of the Woods, into the Ring"
+      },
+      {
+        "id": "gather-berries-and-investigate-the-geese",
+        "title": "Gather berries and investigate the geese",
+        "scene": "Lizzie’s berries are running low and something is bothering Mumbo’s geese.",
+        "instruction": [
+          "Gather berries near the grove. Tell Pearl “Thank you for stopping him.” when she stops Scar from taking them all.",
+          "Check the bush near the lake for Mumbo. Answer Scar with “You're going to give me a heart attack.” to keep the risk count down.",
+          "Report to Mumbo and say “It was a honking good time.” Finish the berry quest and plan the tea party."
+        ],
+        "warning": "",
+        "track": [
+          "bush"
+        ],
+        "variants": {
+          "fc_ending2": {
+            "instruction": [
+              "Gather berries by the grove. Say “Thank you for stopping him.” to raise Pearl’s reputation.",
+              "At the bush near the lake, say “Scar! Why did you do that?!” for one risk point.",
+              "Report to Mumbo with “It was no problem.” to keep his reputation below Good.",
+              "Finish the berry quest and plan the tea party."
+            ]
+          },
+          "fc_ending3": {
+            "instruction": [
+              "Gather berries by the grove. Say “Thank you for stopping him.” to raise Pearl’s reputation.",
+              "At the bush near the lake, say “Scar! Why did you do that?!” for one risk point.",
+              "Report to Mumbo with “It was a honking good time.” to raise him to Good after the throne-room joke.",
+              "Finish the berry quest and plan the tea party."
+            ]
+          }
+        },
+        "session": "Session 4 · Bumbling in the Berry Bush"
+      },
+      {
+        "id": "sneak-out-and-face-lizzie",
+        "title": "Sneak out and face Lizzie",
+        "scene": "Scar is hungry and proposes sneaking out. After you return, Lizzie demands an explanation.",
+        "instruction": [
+          "Tell Scar “... I guess it can't be worse than slowly starving.” and follow Don't Starve.",
+          "When Lizzie questions you, choose “We needed to go get things?”. This avoids the point from staying silent.",
+          "Take Cause Trouble with the Lifers and Collect Stone for Repairs."
+        ],
+        "warning": "",
+        "track": [
+          "escape",
+          "lizzieSilence"
+        ],
+        "variants": {
+          "fc_ending2": {
+            "instruction": [
+              "Answer Scar “Don't you realize the risk of trying to escape?” for one point, then continue Don't Starve.",
+              "After Lizzie catches you, choose “...” when she expects an explanation. This adds another point.",
+              "Take Cause Trouble with the Lifers and Collect Stone for Repairs."
+            ]
+          },
+          "fc_ending3": {
+            "instruction": [
+              "Answer Scar “Don't you realize the risk of trying to escape?” for one point, then continue Don't Starve.",
+              "After Lizzie catches you, choose “...” when she expects an explanation. This adds another point.",
+              "Take Cause Trouble with the Lifers and Collect Stone for Repairs."
+            ]
+          }
+        },
+        "session": "Session 5 · Something Borrowed, Something New"
+      },
+      {
+        "id": "make-the-flower-valley-marsh-and-mountain-visits",
+        "title": "Make the Flower Valley, marsh and mountain visits",
+        "scene": "Lizzie wants you to cause trouble, collect stone and bring back supplies.",
+        "instruction": [
+          "In Flower Valley, try Scar’s flying idea. In the marsh, agree to try Tango’s Dare to Flare.",
+          "When Scar distracts Bdubs and Cleo at the Enchanter, use the distraction to look around.",
+          "At the volcano chest, take the biggest shiny crystal. Offer it to Lizzie after the errands for a reputation boost."
+        ],
+        "warning": "",
+        "track": [
+          "fly",
+          "tango",
+          "enchanter",
+          "chest"
+        ],
+        "variants": {
+          "fc_ending2": {
+            "instruction": [
+              "In Flower Valley, tell Scar “No way. We don't need to use this curse to do anything.”",
+              "At Dare to Flare in the marsh, choose “No way! Everyone we talk to tells us how easy it is to die doing this!”.",
+              "At the mountain Enchanter, choose “[You don't like the look of this.]”.",
+              "At the volcano chest, take the biggest shiny crystal. The amethyst can raise Lizzie’s reputation when you hand it over."
+            ],
+            "warning": "Taking the amethyst gives up one potential risk point. The other Session 5 choices still provide enough points."
+          },
+          "fc_ending3": {
+            "instruction": [
+              "In Flower Valley, tell Scar “No way. We don't need to use this curse to do anything.”",
+              "At Dare to Flare in the marsh, choose “No way! Everyone we talk to tells us how easy it is to die doing this!”.",
+              "At the mountain Enchanter, choose “[You don't like the look of this.]”.",
+              "At the volcano chest, take the biggest shiny crystal. The amethyst can raise Lizzie’s reputation when you hand it over."
+            ],
+            "warning": "Taking the amethyst gives up one potential risk point. The other Session 5 choices still provide enough points."
+          }
+        },
+        "session": "Session 5 · Something Borrowed, Something New"
+      },
+      {
+        "id": "finish-the-island-visits-and-give-lizzie-the-amethyst",
+        "title": "Finish the island visits and give Lizzie the amethyst",
+        "scene": "The 9-part havoc quest sends you across the island before reporting to Lizzie.",
+        "instruction": [
+          "When Impulse talks about Scar in the village, say “That sounds rough.”.",
+          "At the Crastle, agree you can make the promise. In the desert, use the first reply when Etho and Scar argue about the sand.",
+          "Finish every remaining visit on the journal counter, return to Lizzie, and choose “For you.” when giving her the amethyst."
+        ],
+        "warning": "",
+        "track": [
+          "village",
+          "crastle",
+          "etho"
+        ],
+        "variants": {
+          "fc_ending2": {
+            "instruction": [
+              "In the village, say “Trust me, I understand.” when Impulse talks about Scar.",
+              "At the Crastle, ask Scar if he really thinks you could promise something like that.",
+              "In the desert, choose “Scar, Etho's right. You did do that.”",
+              "Finish the remaining visits on the journal counter. Return to Lizzie and give her the amethyst with “For you.”"
+            ],
+            "warning": "The planned point-raising replies at the bush and in this session total nine. Eight are enough for the last heist to take the Scar-dead path."
+          },
+          "fc_ending3": {
+            "instruction": [
+              "In the village, say “Trust me, I understand.” when Impulse talks about Scar.",
+              "At the Crastle, ask Scar if he really thinks you could promise something like that.",
+              "In the desert, choose “Scar, Etho's right. You did do that.”",
+              "Finish the remaining visits on the journal counter. Return to Lizzie and give her the amethyst with “For you.”"
+            ],
+            "warning": "The planned point-raising replies at the bush and in this session total nine. Eight are enough for the last heist to take the Scar-dead path."
+          }
+        },
+        "session": "Session 5 · Something Borrowed, Something New"
+      },
+      {
+        "id": "carry-out-the-supply-run-and-revenge-quest",
+        "title": "Carry out the supply run and revenge quest",
+        "scene": "Lizzie sends you to steal from the Lifers. Scar returns on red life.",
+        "instruction": [
+          "Collect food, check the trampled path to the marsh and regroup at the Court.",
+          "After Scar asks to stay friends, say “I want the people who did this dead.” and then “You do?” when Pearl volunteers. This raises Pearl’s reputation.",
+          "Answer Martyn with “Sigh. Actually...” when he asks if your deal is over, then complete the revenge quest.",
+          "When Gem worries about Pearl, say “You should've been there too!” to raise Gem’s reputation."
+        ],
+        "warning": "",
+        "notes": [
+          "Optional points: at Scar’s friendship offer, choose “...” and then “We still have to pay Lizzie back together.” At the next encounter with Martyn, choose “[Ignore Martyn.]”.",
+          "If you take Scar’s debt reply and still need Pearl’s reputation, say “You do?” when she volunteers for the trap."
+        ],
+        "track": [
+          "redScar",
+          "martyn"
+        ],
+        "session": "Session 6 · An Offer we Can't Re-Fuse"
+      },
+      {
+        "id": "catch-the-goose-and-return-the-photo",
+        "title": "Catch the goose and return the photo",
+        "scene": "After the late Court repairs, a goose steals one of Lizzie’s treasures.",
+        "instruction": [
+          "Follow the goose with Gem. When she opens a path, say “Woah! Dude, that's awesome!”.",
+          "Apologize to Gem about destroying the grove. When you catch the goose, choose “Hahaha!” to avoid another risk point.",
+          "Return Joel’s photo. Choose “It would've been awful to lose something so important.” to raise Lizzie’s reputation.",
+          "Finish the supplies and Scar’s cake scene."
+        ],
+        "warning": "",
+        "notes": [
+          "Optional points: tell Gem “We were trying to survive. How was I supposed to know?” instead of apologizing, or choose “You've got to be kidding me.” when you see the photo.",
+          "For Dusk to Dawn, take the points from other scenes if you still need Gem to reach Good."
+        ],
+        "track": [
+          "gemTalk",
+          "goose"
+        ],
+        "session": "Session 7 · A Wild Goose Chase"
+      },
+      {
+        "id": "complete-grand-theft-enchanter",
+        "title": "Complete Grand Theft Enchanter",
+        "scene": "Lizzie wants the Enchanter. Start by finding Gem in the Court.",
+        "instruction": [
+          "Leave the Court with Gem, gather help and follow Grand Theft Enchanter to Dogwarts.",
+          "When the group hesitates, say “It's true! We don't want to risk fighting with you.” to avoid another risk point.",
+          "Continue to the volcano and finish the confrontation with Martyn. If you stayed below eight points, Scar survives."
+        ],
+        "warning": "",
+        "track": [
+          "dogwarts"
+        ],
+        "variants": {
+          "fc_ending2": {
+            "instruction": [
+              "Leave with Gem and follow the Enchanter heist to Dogwarts.",
+              "If you need one last risk point, choose “[Stay quiet.]” during the exchange with Ren and Etho.",
+              "The game checks for at least eight points here. Continue to the volcano and finish the confrontation."
+            ],
+            "warning": "If Scar survives the heist, reload before Dogwarts or earlier to reach the threshold."
+          },
+          "fc_ending3": {
+            "instruction": [
+              "Leave with Gem and follow the Enchanter heist to Dogwarts.",
+              "If you need one last risk point, choose “[Stay quiet.]” during the exchange with Ren and Etho.",
+              "The game checks for at least eight points here. Continue to the volcano and finish the confrontation."
+            ],
+            "warning": "If Scar survives the heist, reload before Dogwarts or earlier to reach the threshold."
+          }
+        },
+        "session": "Session 8 · Dearly Departed/Dearly Beloved"
+      },
+      {
+        "id": "finish-the-court-s-party-and-offer",
+        "title": "Finish the Court’s party and offer",
+        "scene": "The session label is still Dearly Departed/Dearly Beloved when you return with the Enchanter.",
+        "instruction": [
+          "Set up the tea party and unveil the surprise. Speak to Lizzie, Mumbo and Pearl as their party conversations open.",
+          "Talk to Scar and Pearl together, then finish Scar’s private offer to reach A Home Where You Are."
+        ],
+        "warning": "",
+        "variants": {
+          "fc_ending2": {
+            "scene": "Scar died in the heist. You’re back at the Court with the Enchanter.",
+            "instruction": [
+              "Finish the party and gratitude conversations. Speak to Mumbo and Pearl separately.",
+              "At the final offer, at least one of Mumbo, Pearl, Gem or Lizzie should be below Good.",
+              "Finish the scene where you leave the Court to reach Minutes Past Midnight."
+            ],
+            "warning": "All four at Good opens Pearl’s rewind instead.",
+            "track": [
+              "mumbo",
+              "pearl",
+              "gem",
+              "lizzie"
+            ]
+          },
+          "fc_ending3": {
+            "scene": "Scar died in the heist. You’re back at the Court with the Enchanter.",
+            "instruction": [
+              "Set up the party, then finish the gratitude conversations with Lizzie, Mumbo and Pearl. If Joel joined the Court, finish his party conversation.",
+              "Verify that Mumbo, Pearl, Gem and Lizzie are all Good before the final offer.",
+              "Finish Pearl’s rewind conversation to reach Dusk to Dawn."
+            ],
+            "warning": "Use game version 1.02 or later. Version 1.02 fixed the relationship check that blocked this ending.",
+            "track": [
+              "mumbo",
+              "pearl",
+              "gem",
+              "lizzie"
+            ]
+          }
+        },
+        "session": "Session 8 · Dearly Departed/Dearly Beloved"
+      }
+    ],
+    "tracker": {
+      "title": "Court tracker",
+      "countKeys": [
+        "bush",
+        "escape",
+        "lizzieSilence",
+        "fly",
+        "tango",
+        "enchanter",
+        "chest",
+        "village",
+        "crastle",
+        "etho",
+        "redScar",
+        "martyn",
+        "gemTalk",
+        "goose",
+        "dogwarts"
+      ],
+      "fields": {
+        "bush": {
+          "label": "Rebuked Scar at the bush",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "escape": {
+          "label": "Warned Scar about escape",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "lizzieSilence": {
+          "label": "Stayed silent with Lizzie",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "fly": {
+          "label": "Refused to fly",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "tango": {
+          "label": "Refused Dare to Flare",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "enchanter": {
+          "label": "Objected at the Enchanter",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "chest": {
+          "label": "Resisted taking the shiny crystal",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "village": {
+          "label": "Agreed with Impulse about Scar",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "crastle": {
+          "label": "Questioned Scar’s promise",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "etho": {
+          "label": "Agreed with Etho about Scar",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "redScar": {
+          "label": "Put the debt first with Scar",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "martyn": {
+          "label": "Ignored Martyn",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "gemTalk": {
+          "label": "Defended the grove sabotage",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "goose": {
+          "label": "Reacted badly to the photo",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "dogwarts": {
+          "label": "Stayed quiet at Dogwarts",
+          "yes": "Counted",
+          "no": "Skipped"
+        },
+        "mumbo": {
+          "label": "Mumbo",
+          "yes": "Good",
+          "no": "Below Good"
+        },
+        "pearl": {
+          "label": "Pearl",
+          "yes": "Good",
+          "no": "Below Good"
+        },
+        "gem": {
+          "label": "Gem",
+          "yes": "Good",
+          "no": "Below Good"
+        },
+        "lizzie": {
+          "label": "Lizzie",
+          "yes": "Good",
+          "no": "Below Good"
+        }
+      },
+      "visible": {
+        "fc_ending1": [
+          "bush",
+          "escape",
+          "lizzieSilence",
+          "fly",
+          "tango",
+          "enchanter",
+          "chest",
+          "village",
+          "crastle",
+          "etho",
+          "redScar",
+          "martyn",
+          "gemTalk",
+          "goose",
+          "dogwarts"
+        ],
+        "fc_ending2": [
+          "bush",
+          "escape",
+          "lizzieSilence",
+          "fly",
+          "tango",
+          "enchanter",
+          "chest",
+          "village",
+          "crastle",
+          "etho",
+          "redScar",
+          "martyn",
+          "gemTalk",
+          "goose",
+          "dogwarts",
+          "mumbo",
+          "pearl",
+          "gem",
+          "lizzie"
+        ],
+        "fc_ending3": [
+          "bush",
+          "escape",
+          "lizzieSilence",
+          "fly",
+          "tango",
+          "enchanter",
+          "chest",
+          "village",
+          "crastle",
+          "etho",
+          "redScar",
+          "martyn",
+          "gemTalk",
+          "goose",
+          "dogwarts",
+          "mumbo",
+          "pearl",
+          "gem",
+          "lizzie"
+        ]
+      },
+      "hints": {
+        "fc_ending1": "Stay below eight risk points to keep Scar alive.",
+        "fc_ending2": "Reach eight risk points. Keep one Court friend below Good.",
+        "fc_ending3": "Reach eight risk points and bring all four Court friends to Good."
+      }
+    }
+  },
+  {
+    "id": "10",
+    "name": "Any-fin is possible!",
+    "endings": [
+      {
+        "id": "pf_pacifish",
+        "name": "Bass Friends Forever: True Pacifish",
+        "hidden": false
+      },
+      {
+        "id": "pf_5A",
+        "name": "Fish or Be Fished: Fishmaster",
+        "hidden": false
+      },
+      {
+        "id": "pf_5B",
+        "name": "Goodbye Krill World: Fishing Anonymous",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "read-the-catalog-book",
+        "title": "Read the Catalog Book",
+        "scene": "After discovering the hidden library in the village, find the Gone Fishing sign at the forest dock.",
+        "instruction": [
+          "Choose “[Yes.]” at Go fishing? Keep fishing until you catch the Catalog Book.",
+          "Choose “[Yes.]” when asked to read it, then “[Accept.]” at Gone Fishing!"
+        ],
+        "warning": "Declining the quest throws the book back and keeps you in the opening.",
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "fish-for-joel-cleo-and-tango",
+        "title": "Fish for Joel, Cleo and Tango",
+        "scene": "The first treasure clue describes a familiar piece of clothing.",
+        "instruction": [
+          "Catch the Hoodie, Wooden Puppets and Deck of Cards at the dock.",
+          "Give the Hoodie to Joel in the forest and finish his follow-up conversation. Give the puppets to Cleo in the village and the cards to Tango on the mountain trail.",
+          "Check your three deliveries before using the Gone Fishing sign to sleep."
+        ],
+        "warning": "For True Pacifish, deliver all three before ending the session.",
+        "track": [
+          "joel",
+          "cleo",
+          "tango"
+        ],
+        "variants": {
+          "pf_5A": {
+            "instruction": [
+              "Catch the Hoodie, Wooden Puppets and Deck of Cards.",
+              "Give the Wooden Puppets to Cleo in the village. You can keep the other gifts. This gives you one delivered gift for the contest path.",
+              "Use the sign at the forest dock to sleep."
+            ],
+            "warning": "For the contest, deliver at least one gift and leave at least one undelivered, or decline Ren’s Guitar later."
+          },
+          "pf_5B": {
+            "instruction": [
+              "Catch the Hoodie, Wooden Puppets and Deck of Cards to advance the journal.",
+              "Keep all three. When the journal asks about sleep, use the sign at the dock."
+            ],
+            "warning": "Even one delivered gift sends you to Fishmaster after Session 4."
+          }
+        },
+        "session": "Session 1 · Cast Your Troubles Away"
+      },
+      {
+        "id": "fish-for-bigb-bdubs-etho-and-skizz",
+        "title": "Fish for BigB, Bdubs, Etho and Skizz",
+        "scene": "Today’s first clue is a sweet treat.",
+        "instruction": [
+          "Catch the four treasures at the forest dock.",
+          "Deliver the Cookie to BigB on the mountain trail, the Toy Horse to Bdubs in the forest, the Used Tissue Box to Etho in the marsh and the Clay Sculpture to Skizz in the forest.",
+          "Use the dock sign to sleep after the deliveries."
+        ],
+        "warning": "",
+        "track": [
+          "bigb",
+          "bdubs",
+          "etho",
+          "skizz"
+        ],
+        "variants": {
+          "pf_5A": {
+            "instruction": [
+              "Catch the Cookie, Toy Horse, Used Tissue Box and Clay Sculpture. You can keep all four if you already gave Cleo the puppets.",
+              "If you’ve given nothing so far, give at least one gift today. Use the dock sign to sleep."
+            ]
+          },
+          "pf_5B": {
+            "instruction": [
+              "Catch the Cookie, Toy Horse, Used Tissue Box and Clay Sculpture. Keep all four.",
+              "Use the dock sign to sleep when the journal lets you."
+            ]
+          }
+        },
+        "session": "Session 2 · This Will Take a Whale..."
+      },
+      {
+        "id": "catch-the-ghost-kit-and-wedding-gifts",
+        "title": "Catch the ghost kit and wedding gifts",
+        "scene": "With a paranormal treasure clue, the day takes you to the village and Flower Valley.",
+        "instruction": [
+          "Catch the Ghost Hunting Kit, Sheriff Badge and Wedding Veil. Give the kit to Impulse in the village and follow his scene.",
+          "Give the badge to Jimmy and the veil to Scott in Flower Valley. Finish the wedding scenes and use the dock sign to sleep."
+        ],
+        "warning": "",
+        "track": [
+          "impulse",
+          "jimmy",
+          "scott"
+        ],
+        "variants": {
+          "pf_5A": {
+            "instruction": [
+              "Fish up the Ghost Hunting Kit, Sheriff Badge and Wedding Veil. Gifts are optional once you’ve delivered at least one.",
+              "Use the sign at the dock to end the day."
+            ]
+          },
+          "pf_5B": {
+            "instruction": [
+              "Fish up the Ghost Hunting Kit, Sheriff Badge and Wedding Veil. Keep each item and decline every offer to give it away.",
+              "Use the sign at the dock to sleep."
+            ]
+          }
+        },
+        "session": "Session 3 · In the Name of Cod, O-fish-iate This Wedding!"
+      },
+      {
+        "id": "give-martyn-the-book-and-ren-the-guitar",
+        "title": "Give Martyn the book and Ren the Guitar",
+        "scene": "Your first catch today is a Picture Book. The next treasure is a Guitar.",
+        "instruction": [
+          "During the dock scene, choose “[Yes.]” to give Martyn the Picture Book.",
+          "Catch the Guitar and find Ren on the mountain trail. Choose “[Yes.]” at Give Ren the Guitar?",
+          "If every previous gift was delivered, Ren follows you to the forest gathering."
+        ],
+        "warning": "A missed gift changes Ren’s response. Check all twelve recipients before the end of this session.",
+        "track": [
+          "martyn",
+          "ren"
+        ],
+        "variants": {
+          "pf_5A": {
+            "title": "End the day with at least one gift delivered",
+            "instruction": [
+              "Fish up the Picture Book and the Guitar. If you already gave a gift, you can say “[No.]” to Martyn and Ren.",
+              "If you still have no deliveries, give Martyn the Picture Book and decline the Guitar gift.",
+              "Once the journal offers sleep, use the dock sign. You should enter The Great Lifers' Fish Off."
+            ],
+            "warning": "Giving Ren the Guitar after delivering every other gift opens True Pacifish."
+          },
+          "pf_5B": {
+            "title": "Keep both treasures and go to sleep",
+            "instruction": [
+              "Choose “[No.]” when asked to give Martyn the Picture Book. Reel in the Guitar and choose “[No.]” when Ren asks for it.",
+              "With zero deliveries across all four sessions, sleep at the sign. You should enter The World is Going Crazy... I'm Going Fishing."
+            ],
+            "warning": "If the next session is the Fish Off, at least one gift was delivered earlier."
+          }
+        },
+        "session": "Session 4 · You Can't Tuna Fish"
+      },
+      {
+        "id": "finish-the-gathering-and-fish-with-the-watchers",
+        "title": "Finish the gathering and fish with the Watchers",
+        "scene": "Ren has joined you and the people you helped are gathered in the forest.",
+        "instruction": [
+          "Enter the clearing and continue the concert scenes. When someone is missing, follow the lead toward the desert and find Scar.",
+          "Continue the fishing party and meet the Watcher Slug in the forest. Return to the fishing area and choose “You betcha!” when asked to show how to fish."
+        ],
+        "warning": "",
+        "only": [
+          "pf_pacifish"
+        ],
+        "session": "Session 4 · You Can't Tuna Fish"
+      },
+      {
+        "id": "finish-the-fish-off",
+        "title": "Finish the Fish Off",
+        "scene": "Ren, Scar and Martyn are ready for the contest. Your journal lists Fishmaster.",
+        "instruction": [
+          "Talk to Ren, accept the rules and fish through the rounds.",
+          "Complete the closing scene to unlock Fish or Be Fished: Fishmaster. Winning, losing and taking the in-game cheating option count as the same ending."
+        ],
+        "warning": "",
+        "only": [
+          "pf_5A"
+        ],
+        "session": "Session 5 · The Great Lifers' Fish Off"
+      },
+      {
+        "id": "fish-for-the-ultimate-treasure",
+        "title": "Fish for the ultimate treasure",
+        "scene": "You wake up by yourself and the journal asks you to get the ultimate treasure.",
+        "instruction": [
+          "Keep using the same fishing spot as the prompts change. Pick the available fishing replies and advance the void scenes.",
+          "Finish the final dock encounter to reach Goodbye Krill World: Fishing Anonymous."
+        ],
+        "warning": "",
+        "only": [
+          "pf_5B"
+        ],
+        "session": "Session 5 · The World is Going Crazy... I'm Going Fishing"
+      }
+    ],
+    "tracker": {
+      "title": "Gift tracker",
+      "count": true,
+      "fields": {
+        "joel": {
+          "label": "Joel’s Hoodie",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "cleo": {
+          "label": "Cleo’s Wooden Puppets",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "tango": {
+          "label": "Tango’s Deck of Cards",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "bigb": {
+          "label": "BigB’s Cookie",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "bdubs": {
+          "label": "Bdubs’s Toy Horse",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "etho": {
+          "label": "Etho’s Used Tissue Box",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "skizz": {
+          "label": "Skizz’s Clay Sculpture",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "impulse": {
+          "label": "Impulse’s Ghost Hunting Kit",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "jimmy": {
+          "label": "Jimmy’s Sheriff Badge",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "scott": {
+          "label": "Scott’s Wedding Veil",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "martyn": {
+          "label": "Martyn’s Picture Book",
+          "yes": "Delivered",
+          "no": "Kept"
+        },
+        "ren": {
+          "label": "Ren’s Guitar",
+          "yes": "Delivered",
+          "no": "Kept"
+        }
+      },
+      "hints": {
+        "pf_pacifish": "Deliver all twelve gifts in their own sessions.",
+        "pf_5A": "Deliver at least one gift. Leave one undelivered or decline Ren’s Guitar.",
+        "pf_5B": "Keep all twelve treasures. Sleep with zero deliveries."
+      }
+    }
+  },
+  {
+    "id": "11",
+    "name": "Wolf in Sheep's Wool",
+    "endings": [
+      {
+        "id": "hwr_good_ending",
+        "name": "A Promise Fulfilled",
+        "hidden": false
+      },
+      {
+        "id": "hwr_bad_ending",
+        "name": "Never Alone Again",
+        "hidden": false
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "pick-up-the-piece-on-the-beach",
+        "title": "Pick up the piece on the beach",
+        "scene": "There’s a statue at the far end of the beach during the shared opening.",
+        "instruction": [
+          "Interact with the beach statue until it asks whether to stare back.",
+          "Choose “[Stare back.]” and keep picking the first reply, through “[Don't look away.]”. This reveals the piece farther along the beach.",
+          "Inspect the piece by the short coastal cliff and choose “[Pick it up]” to enter Call of the Void."
+        ],
+        "warning": "Do this before helping Jimmy and Joel catch the cow or completing Scar’s tree prank. Both can close off the staring sequence.",
+        "session": "Session 1 · An Island to Explore"
+      },
+      {
+        "id": "assemble-the-orb",
+        "title": "Assemble the orb",
+        "scene": "The piece gives you Assemble Orb. Three more pieces are scattered across the island.",
+        "instruction": [
+          "Find the remaining pieces in the mountain-trail cave, the forest and the village.",
+          "Return to the statue in the forest grove and assemble the orb. Follow the aftermath and sit at the beach campfire."
+        ],
+        "warning": "The orb is assembled at the grove statue. The campfire advances the day afterward.",
+        "session": "Session 1 · Call of the Void"
+      },
+      {
+        "id": "ask-about-the-island",
+        "title": "Ask about the island",
+        "scene": "The journal starts Talk to others on the island.",
+        "instruction": [
+          "Visit the islanders and follow the Beach and cave altar scenes when you reach them.",
+          "Ask BigB and Jimmy about their troubles. For Regain Martyn’s trust, find Lapis before you turn in.",
+          "Go back to your base to sleep when the option appears."
+        ],
+        "warning": "Cookie Quest, Flower Quest and the Lapis errand can continue the next day.",
+        "session": "Session 2 · Altar Ego"
+      },
+      {
+        "id": "follow-up-with-your-friends",
+        "title": "Follow up with your friends",
+        "scene": "You wake by your campfire with dream scenes and gift errands.",
+        "instruction": [
+          "Give a cookie to BigB, a flower to Jimmy and the Lapis to Martyn if you took their errands.",
+          "Follow the conversations at the grove and beach. Return to camp for the end of the session."
+        ],
+        "warning": "",
+        "session": "Session 3 · Sheep in a Pen"
+      },
+      {
+        "id": "find-something-to-eat",
+        "title": "Find something to eat",
+        "scene": "Stop starving sends you to look for food.",
+        "instruction": [
+          "Ask around and follow the hunger scenes. Check the beach when you notice a crack.",
+          "Finish the scene resolving the immediate hunger to move on."
+        ],
+        "warning": "",
+        "session": "Session 4 · Wool in Your Teeth"
+      },
+      {
+        "id": "follow-the-hunger-and-return-to-camp",
+        "title": "Follow the hunger and return to camp",
+        "scene": "Your journal has Satiate your hunger and the island is changing.",
+        "instruction": [
+          "Follow the food scenes into Flower Valley. After the encounter there, get back to your beach camp.",
+          "Finish the backstory sequence at camp to start Scorched Earth."
+        ],
+        "warning": "",
+        "session": "Session 5 · The Shell You Haunt"
+      },
+      {
+        "id": "check-on-the-other-groups",
+        "title": "Check on the other groups",
+        "scene": "You’re trying to find out who survived and what happened in the forest.",
+        "instruction": [
+          "Follow Check on everyone from the forest to Tango at the Crastle, Joel and Scar at Monopoly Mountain, then Dogwarts.",
+          "Finish Grian’s reflection after those visits to start No More Tears."
+        ],
+        "warning": "",
+        "session": "Session 6 · Scorched Earth"
+      },
+      {
+        "id": "get-help-and-follow-the-altars",
+        "title": "Get help and follow the altars",
+        "scene": "Joel and Scar are both at the beach. The journal tells you to get their help.",
+        "instruction": [
+          "Talk to both of them, then ponder the statue.",
+          "Follow the altar scenes in the forest, beach and mountain-trail cave. Continue through the conduit to the volcano confrontation."
+        ],
+        "warning": "",
+        "session": "Session 7 · No More Tears"
+      },
+      {
+        "id": "choose-what-to-do-about-your-friends",
+        "title": "Choose what to do about your friends",
+        "scene": "In the Watcher confrontation, Grian resolves what to do next after recalling the previous attempt.",
+        "instruction": [
+          "Choose “[Do something reckless.]”.",
+          "Finish the portal scene. Either “Relief.” or “Grief.” continues to A Promise Fulfilled."
+        ],
+        "warning": "Save before the final prompt to play both endings.",
+        "variants": {
+          "hwr_bad_ending": {
+            "instruction": [
+              "Choose “[Refuse to abandon your friends.]”. Finish the resulting scene to unlock Never Alone Again."
+            ]
+          }
+        },
+        "session": "Session 7 · No More Tears"
+      }
+    ]
+  }
+]
+</script>
+<script>
+  "use strict";
+
+  const byId = (id) => document.getElementById(id);
+  const routes = JSON.parse(byId("walkthrough-data").textContent);
+  const routesSelect = byId("routes");
+  const targetSelect = byId("target");
+  const resetDialog = byId("reset-dialog");
+  const storageKey = "heartfall-all-routes-v1";
+  const routeOptions = routes.map((route) => new Option("Route " + route.id + " · " + route.name, route.id));
+
+  function checkpointsFor(route, ending) {
+    return route.checkpoints
+      .filter((checkpoint) => !checkpoint.only || checkpoint.only.includes(ending))
+      .map((checkpoint) => ({ ...checkpoint, ...checkpoint.variants?.[ending] }));
+  }
+
+  function readProgress() {
+    const progress = { route: routes[0].id, records: {} };
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey));
+    } catch {
+      // Keep the walkthrough usable when browser storage is unavailable.
+    }
+    if (routes.some((route) => route.id === saved?.route)) progress.route = saved.route;
+    for (const route of routes) {
+      const previous = saved?.records?.[route.id];
+      const record = { target: route.endings[0].id, checkpoints: {}, choices: {} };
+      if (route.endings.some((ending) => ending.id === previous?.target)) record.target = previous.target;
+      for (const ending of route.endings) {
+        const checkpointId = previous?.checkpoints?.[ending.id];
+        if (checkpointsFor(route, ending.id).some((checkpoint) => checkpoint.id === checkpointId)) {
+          record.checkpoints[ending.id] = checkpointId;
+        }
+      }
+      for (const key of Object.keys(route.tracker?.fields ?? {})) {
+        const value = previous?.choices?.[key];
+        if (value === "yes" || value === "no") record.choices[key] = value;
+      }
+      progress.records[route.id] = record;
+    }
+    return progress;
+  }
+
+  const progress = readProgress();
+  let route;
+  let record;
+  let path;
+  let step;
+  let trackerKeys;
+  let lastTrackerRoute;
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+    } catch {
+      // Changes remain available for the current page session.
+    }
+  }
+
+  function makeElement(tag, content, className) {
+    const element = document.createElement(tag);
+    if (content) element.textContent = content;
+    if (className) element.className = className;
+    return element;
+  }
+
+  const musicQuests = /Logos Pathos Etho\('s Red Jasper\)|Hired as a Temporary Florist|Forgotten Music Box|Impulsive Maestro|A Flowery Meet Up|How Hungry\?|Is Etho Magical\?|You Mad, Bro\?/g;
+
+  function renderText(element, value) {
+    if (Array.isArray(value)) {
+      const list = makeElement("ul", "", "guide-list");
+      for (const line of value) {
+        const item = makeElement("li");
+        renderText(item, line);
+        list.append(item);
+      }
+      element.replaceChildren(list);
+      return;
+    }
+    element.textContent = value ?? "";
+    if (route.id !== "8" || !value) return;
+    const fragment = document.createDocumentFragment();
+    let previous = 0;
+    for (const match of value.matchAll(musicQuests)) {
+      fragment.append(value.slice(previous, match.index), makeElement("strong", match[0]));
+      previous = match.index + match[0].length;
+    }
+    fragment.append(value.slice(previous));
+    element.replaceChildren(fragment);
+  }
+
+  function renderCheckpointList() {
+    byId("checkpoint-list").replaceChildren(...path.map((checkpoint, index) => {
+      const item = makeElement("li");
+      const button = makeElement("button");
+      const number = makeElement("span", String(index + 1).padStart(2, "0"), "step-number");
+      number.setAttribute("aria-hidden", "true");
+      button.type = "button";
+      button.append(number, checkpoint.title);
+      button.addEventListener("click", () => goTo(index));
+      item.append(button);
+      return item;
+    }));
+  }
+
+  const allGifts = ["joel","cleo","tango","bigb","bdubs","etho","skizz","impulse","jimmy","scott","martyn","ren"];
+  const courtReputations = ["mumbo","pearl","gem","lizzie"];
+  const courtChoices = ["bush","escape","lizzieSilence","fly","tango","enchanter","chest","village","crastle",
+    "etho","redScar","martyn","gemTalk","goose","dogwarts"];
+  const suspicion = ["bigb","joel","note","impulse","crastle","king"];
+
+  const endingRequirements = {
+    dfa_beloved: [{ keys: ["bdubs","etho"], min: 2 }],
+    dfa_together: [{ keys: ["bdubs","etho"], max: 1 }],
+    yc_ending_3: [{ keys: suspicion, min: 3 }],
+    yc_ending_4: [{ keys: suspicion, min: 3 }],
+    lld_chicken_ending: [{ keys: ["machine"], min: 1 }],
+    lld_hate_loses: [{ keys: ["scott"], min: 1 }],
+    lld_hate_wins: [{ keys: ["scott"], max: 0 }],
+    j_good: [{ keys: ["sacrifice"], max: 0 }],
+    J_sacrifice: [{ keys: ["sacrifice"], min: 1 }],
+    bb_good_good: [{ keys: ["scar","jimmy","joel"], min: 3 }],
+    bb_good_bad: [{ keys: ["scar"], min: 1 }, { keys: ["jimmy","joel"], max: 1 }],
+    bb_bad_good: [{ keys: ["scar"], max: 0 }, { keys: ["jimmy","joel"], min: 2 }],
+    bb_bad_bad: [{ keys: ["scar"], max: 0 }, { keys: ["jimmy","joel"], max: 1 }],
+    fc_ending1: [{ keys: courtChoices, max: 7 }],
+    fc_ending2: [{ keys: courtChoices, min: 8 }, { keys: courtReputations, max: 3 }],
+    fc_ending3: [{ keys: courtChoices, min: 8 }, { keys: courtReputations, min: 4 }],
+    pf_pacifish: [{ keys: allGifts, min: 12 }],
+    pf_5A: [{ keys: allGifts, min: 1, max: 11 }],
+    pf_5B: [{ keys: allGifts, max: 0 }],
+  };
+
+  function markStatus(key) {
+    const choice = record.choices[key];
+    return route.tracker.fields[key][choice] ?? "Unrecorded";
+  }
+
+  function setPrediction(message, attention = false) {
+    const prediction = byId("prediction");
+    prediction.textContent = message;
+    prediction.hidden = !message;
+    prediction.classList.toggle("attention", attention);
+  }
+
+  function evaluateTracker() {
+    if (route.id === "8") {
+      const evidence = trackerKeys.map((key) => record.choices[key]);
+      const all = evidence.every((value) => value === "yes");
+      const skipped = evidence.includes("no");
+      if (record.target === "ip_truegood") {
+        if (skipped) setPrediction("A recorded skip blocks the revival branch. Replay that evidence source for Dal Segno al Fine.", true);
+        if (all) setPrediction("Your recorded evidence points to the revival branch.");
+      } else if (all) {
+        setPrediction("Three points open the revival. Your selected ending needs at least one skipped source.", true);
+      } else if (skipped) {
+        const action = record.target === "ip_aloneflower" ? "Keep refusing to play it." : "Play it and confirm the reset.";
+        setPrediction("Your evidence opens the Music Box choice. " + action);
+      } else if (step === path.length - 1) {
+        setPrediction("Some evidence is unrecorded. Check your total before the flower scene.");
+      }
+      return;
+    }
+
+    const rules = endingRequirements[record.target] ?? [];
+    const checks = rules.map(({ keys, min = 0, max = keys.length }) => {
+      const marked = keys.filter((key) => record.choices[key] === "yes").length;
+      const unrecorded = keys.filter((key) => record.choices[key] === undefined).length;
+      return { impossible: marked > max || marked + unrecorded < min,
+               satisfied: marked >= min && marked + unrecorded <= max };
+    });
+    if (checks.some((check) => check.impossible)) {
+      setPrediction("Your recorded choices point away from this ending. Check the tracker goal and the choices above.", true);
+    } else if (checks.length && checks.every((check) => check.satisfied)) {
+      setPrediction("Your recorded choices meet this ending’s tracker requirements. Follow the remaining in-game choices.");
+    }
+  }
+
+  function renderTracker() {
+    const tracker = route.tracker;
+    byId("tracker").hidden = trackerKeys.length === 0;
+    setPrediction("");
+    if (!trackerKeys.length) return;
+    const countKeys = tracker.countKeys ?? (tracker.count ? trackerKeys : []);
+    const recorded = countKeys.filter((key) => record.choices[key] === "yes").length;
+    byId("evidence").textContent = tracker.title;
+    byId("evidence-count").textContent = countKeys.length ? recorded + " / " + countKeys.length : "";
+    byId("tracker-hint").textContent = tracker.hints?.[record.target] ?? "";
+    byId("evidence-list").replaceChildren(...trackerKeys.map((key) => {
+      const row = makeElement("li");
+      row.append(makeElement("span", tracker.fields[key].label), makeElement("span", markStatus(key)));
+      return row;
+    }));
+    evaluateTracker();
+  }
+
+  function recordGroup(key, selectedCount) {
+    const field = route.tracker.fields[key];
+    const group = makeElement("fieldset");
+    const legend = makeElement("legend", selectedCount === 1 ? "What happened in your game?" : field.label);
+    group.append(legend);
+    if (selectedCount === 1 && route.id !== "8") group.append(makeElement("p", field.label, "record-label"));
+    const layout = makeElement("div", "", "choices");
+    for (const [value, label] of [["unknown","Unrecorded"], ["yes",field.yes], ["no",field.no]]) {
+      const option = makeElement("label");
+      const input = makeElement("input");
+      input.type = "radio";
+      input.name = "record-" + key;
+      input.dataset.entry = key;
+      input.value = value;
+      input.checked = (record.choices[key] ?? "unknown") === value;
+      option.append(input, " " + label);
+      layout.append(option);
+    }
+    group.append(layout);
+    return group;
+  }
+
+  function renderCard() {
+    const checkpoint = path[step];
+    byId("progress").textContent = "Checkpoint " + (step + 1) + " of " + path.length;
+    byId("session-label").textContent = checkpoint.session;
+    byId("checkpoint-title").textContent = checkpoint.title;
+    byId("choice-label").textContent = checkpoint.choiceLabel ?? "What to do";
+    renderText(byId("scene"), checkpoint.scene);
+    renderText(byId("instruction"), checkpoint.instruction);
+    byId("warning-box").hidden = !checkpoint.warning;
+    renderText(byId("warning"), checkpoint.warning);
+    byId("route-notes-box").hidden = !checkpoint.notes;
+    byId("route-notes-label").textContent = checkpoint.notesLabel ?? "Other choices in this scene";
+    renderText(byId("route-notes"), checkpoint.notes);
+    const entries = (checkpoint.track ?? []).filter((key) => trackerKeys.includes(key));
+    byId("record").hidden = !entries.length;
+    byId("record").replaceChildren(...entries.map((key) => recordGroup(key, entries.length)));
+    byId("checkpoint-list").querySelectorAll("button").forEach((button, index) => {
+      if (index === step) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    byId("previous").disabled = step === 0;
+    byId("next").textContent = checkpoint.nextLabel ?? "Next checkpoint";
+    byId("next").hidden = step === path.length - 1;
+    updateReset();
+    renderTracker();
+  }
+
+  function updateReset() {
+    byId("reset").hidden = !Object.keys(record.choices).length &&
+      !Object.keys(record.checkpoints).length;
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= path.length) return;
+    step = index;
+    if (step === 0) delete record.checkpoints[record.target];
+    else record.checkpoints[record.target] = path[step].id;
+    saveProgress();
+    renderCard();
+    byId("checkpoint-title").focus();
+  }
+
+  function renderTarget() {
+    const ending = route.endings.find((candidate) => candidate.id === record.target);
+    targetSelect.value = record.target;
+    byId("ending-note").hidden = !ending.hidden;
+    byId("ending-note").textContent = ending.hidden ? "Hidden in the in-game gallery" : "";
+    path = checkpointsFor(route, record.target);
+    step = Math.max(0, path.findIndex((checkpoint) => checkpoint.id === record.checkpoints[record.target]));
+    const tracker = route.tracker;
+    trackerKeys = tracker?.visible ? tracker.visible[record.target] ?? [] : Object.keys(tracker?.fields ?? {});
+    if (lastTrackerRoute !== route.id) {
+      byId("tracker-details").open = trackerKeys.length <= 8;
+      lastTrackerRoute = route.id;
+    }
+    renderCheckpointList();
+    renderCard();
+  }
+
+  function renderRoute() {
+    route = routes.find((candidate) => candidate.id === progress.route);
+    record = progress.records[route.id];
+    routesSelect.value = route.id;
+    byId("route-label").textContent = "Heartfall · Route " + route.id + " Walkthrough";
+    byId("route-title").textContent = route.name;
+    targetSelect.replaceChildren(...route.endings.map((ending) => new Option(ending.name, ending.id)));
+    renderTarget();
+  }
+
+  routesSelect.replaceChildren(...routeOptions);
+  routesSelect.addEventListener("change", () => {
+    progress.route = routesSelect.value;
+    saveProgress();
+    renderRoute();
+  });
+  targetSelect.addEventListener("change", () => {
+    record.target = targetSelect.value;
+    saveProgress();
+    renderTarget();
+  });
+  byId("previous").addEventListener("click", () => goTo(step - 1));
+  byId("next").addEventListener("click", () => goTo(step + 1));
+  byId("reset").addEventListener("click", () => {
+    resetDialog.returnValue = "";
+    resetDialog.showModal();
+  });
+  resetDialog.addEventListener("close", () => {
+    if (resetDialog.returnValue !== "reset") return;
+    record.checkpoints = {};
+    record.choices = {};
+    goTo(0);
+  });
+  byId("record").addEventListener("change", (event) => {
+    const { entry } = event.target.dataset;
+    if (!trackerKeys.includes(entry)) return;
+    if (event.target.value === "unknown") delete record.choices[entry];
+    else record.choices[entry] = event.target.value;
+    saveProgress();
+    updateReset();
+    renderTracker();
+  });
+
+  renderRoute();
+
+</script>
+</body>
+</html>

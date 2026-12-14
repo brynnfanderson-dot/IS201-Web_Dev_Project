@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Current Favorite Video Game</title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+
+    <header class="shell">
+        <div class="masthead">
+            <p>My Current Favorite Video Game</p>
+            <nav aria-label="Related pages">
+                <a href="index.html">Bootstrap File [Resume]</a>
+                <a class="walkthrough-link" href="heartfall-all-routes.html">Web App [Game Walkthrough]</a>
+            </nav>
+        </div>
+        <div class="page-header">
+            <img class="header-art" src="assets/img/bannerpart4.jpg" width="738" height="237"
+                alt="A red-haired adventurer in a snowy mountain landscape">
+            <div class="header-content">
+                <h1>Heartfall: A Tale in Three Lives</h1>
+                <p>A Visual Novel RPG</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="shell">
+        <div class="feature-layout">
+            <ul class="game-overview" role="list">
+                <li class="routes">
+                    <h2>12 Unique Routes</h2>
+                    <ol class="route-list" start="0" role="list">
+                        <li><span class="route-number">Route 0:</span> Have We Been Here Before?</li>
+                        <li><span class="route-number">Route 1:</span> The Dark Forest</li>
+                        <li><span class="route-number">Route 2:</span> Dog-Eat-Dog World</li>
+                        <li><span class="route-number">Route 3:</span> Live, Laugh, Divorce!</li>
+                        <li><span class="route-number">Route 4:</span> Ashes and Alliances</li>
+                        <li><span class="route-number">Route 5:</span> You Should Have Aimed For the Hand</li>
+                        <li><span class="route-number">Route 6:</span> Cow Heist (also referenced as The Cow Heist)</li>
+                        <li><span class="route-number">Route 7:</span> Welcome Home, Ally</li>
+                        <li><span class="route-number">Route 8:</span> Music is Magic</li>
+                        <li><span class="route-number">Route 9:</span> The Court of Last Chances</li>
+                        <li><span class="route-number">Route 10:</span> Any-fin is possible!</li>
+                        <li><span class="route-number">Route 11:</span> Wolf In Sheep's Wool</li>
+                    </ol>
+                </li>
+                <li class="stat">
+                    <strong>36</strong>
+                    <span>Separate Endings</span>
+                </li>
+                <li class="stat">
+                    <strong>Over 400</strong>
+                    <span>pieces of hand-drawn art</span>
+                </li>
+            </ul>
+
+            <section aria-labelledby="video-title">
+                <h2 id="video-title">Heartfall Video</h2>
+                <iframe class="game-video" width="560" height="315"
+                    src="https://www.youtube.com/embed/6logBReO2kM?si=YDFUxQHCHdx3TApc" title="Heartfall video on YouTube"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </section>
+        </div>
+
+        <section class="tableau-section" aria-labelledby="tableau-title">
+            <h2 id="tableau-title">Fruit Consumption</h2>
+                <h3>Unrelated to Heartfall, I just like Fruit</h3>
+            <div class="tableau-scroll" role="region" aria-label="Tableau visualization" tabindex="0">
+                <div class="tableauPlaceholder" id="viz1797288352066">
+                    <noscript>
+                        <img alt="Fruit consumption visualization"
+                            src="https://public.tableau.com/static/images/US/USFruitConsumption/Fruit/1_rss.png">
+                    </noscript>
+                    <object class="tableauViz" style="display: none;">
+                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                        <param name="embed_code_version" value="3">
+                        <param name="site_root" value="">
+                        <param name="name" value="USFruitConsumption/Fruit">
+                        <param name="tabs" value="no">
+                        <param name="toolbar" value="yes">
+                        <param name="static_image" value="https://public.tableau.com/static/images/US/USFruitConsumption/Fruit/1.png">
+                        <param name="animate_transition" value="yes">
+                        <param name="display_static_image" value="yes">
+                        <param name="display_spinner" value="yes">
+                        <param name="display_overlay" value="yes">
+                        <param name="display_count" value="yes">
+                        <param name="language" value="en-US">
+                    </object>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const tableauPlaceholder = document.getElementById('viz1797288352066');
+        const tableauViz = tableauPlaceholder.querySelector('object');
+        tableauViz.style.width = '900px';
+        tableauViz.style.height = '752px';
+
+        const tableauScript = document.createElement('script');
+        tableauScript.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+        tableauPlaceholder.insertBefore(tableauScript, tableauViz);
+    </script>
+</body>
+</html>

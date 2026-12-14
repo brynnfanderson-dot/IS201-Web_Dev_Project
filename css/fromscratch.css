@@ -1,0 +1,287 @@
+:root {
+    --paper: #f7f3ec;
+    --surface: #fffcf7;
+    --ink: #1c2c40;
+    --muted: #525d6b;
+    --line: #dbd2c4;
+    --accent: #883a30;
+    --accent-dark: #6d2d25;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.shell {
+    width: min(70rem, calc(100% - 2rem));
+    margin-inline: auto;
+}
+
+.masthead,
+.masthead nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.masthead {
+    justify-content: space-between;
+    padding-block: 1rem;
+}
+
+.masthead p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.masthead a {
+    display: inline-block;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.masthead a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.masthead .walkthrough-link {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+}
+
+.masthead .walkthrough-link:hover {
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
+    color: white;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.page-header {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--ink);
+    color: var(--surface);
+}
+
+.header-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    object-position: 22% center;
+}
+
+.header-content {
+    position: relative;
+    padding: 1.5rem;
+}
+
+h1,
+h2,
+.stat strong {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+}
+
+.header-content h1 {
+    margin: 0;
+    font-size: clamp(3rem, 8.5vw, 6.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+}
+
+.header-content p {
+    margin: 0.875rem 0 0;
+    color: #f5ede3;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+main {
+    padding-block: clamp(2.25rem, 5vw, 4rem) 4rem;
+}
+
+.feature-layout {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+}
+
+h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+.game-overview,
+.route-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.game-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+    container-type: inline-size;
+}
+
+.routes {
+    grid-column: 1 / -1;
+}
+
+.route-list li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: baseline;
+    padding-block: 0.625rem;
+    border-top: 1px solid var(--line);
+    break-inside: avoid;
+}
+
+.route-number {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.stat strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--accent);
+    font-size: clamp(1.375rem, 3vw, 2rem);
+    line-height: 1.1;
+}
+
+.game-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--ink);
+}
+
+.tableau-section {
+    margin-top: clamp(2.75rem, 6vw, 4.5rem);
+    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--line);
+}
+
+.tableau-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: white;
+}
+
+.tableauPlaceholder {
+    position: relative;
+    width: 900px;
+    min-height: 752px;
+    margin-inline: auto;
+}
+
+.tableauPlaceholder img {
+    display: block;
+}
+
+@container (min-width: 32rem) {
+    .route-list {
+        columns: 2;
+        column-gap: 1.25rem;
+    }
+}
+
+@media (max-width: 29rem) {
+    .masthead nav {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
+
+    .masthead a {
+        display: grid;
+        place-items: center;
+        text-align: center;
+    }
+}
+
+@media (min-width: 42rem) {
+    .shell {
+        width: min(70rem, calc(100% - 4rem));
+    }
+
+    .page-header {
+        display: grid;
+        min-height: clamp(18rem, 32vw, 22.5rem);
+        align-items: center;
+    }
+
+    .header-art,
+    .page-header::before {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .page-header::before {
+        z-index: 1;
+        background: linear-gradient(90deg, transparent 18%, rgb(12 24 40 / 55%) 44%, rgb(12 24 40 / 92%) 77%);
+        content: "";
+    }
+
+    .header-content {
+        z-index: 1;
+        width: 56%;
+        justify-self: end;
+        padding: 2rem clamp(1.5rem, 4vw, 3.75rem);
+    }
+}
+
+@media (min-width: 60rem) {
+    .feature-layout {
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+}
